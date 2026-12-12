@@ -56,97 +56,29 @@
      ▶ 고칠 것: 이름, 한 줄 소개, 부연 설명
 ════════════════════════════════════════════════════════════════ -->
     <header class="hero">
-      <div class="wrap hero-grid">
-        <div class="hero-copy">
-          <div class="eyebrow">BACKEND DEVELOPER · FINANCE &amp; DATA</div>
-          <p class="hero-name">이채원 · Cheiwon Lee</p>
-          <h1>거래의 흐름을 설계하고,<br /><span class="hl">데이터의 정합성을 지키는</span><br />개발자.</h1>
-          <p class="sub">금융 업무를 API와 데이터 구조로 구현합니다. 보안기업 QA 인턴 경험을 바탕으로 거래의 정확성, 재시도 안전성, 검증 가능한 서비스 설계를 고민합니다.</p>
-          <ul class="hero-tech" aria-label="주요 기술"><li>Java</li><li>Spring Boot</li><li>PostgreSQL</li><li>MySQL</li></ul>
-          <div class="cta">
-            <a href="#projects" class="btn btn-primary">
-              <svg
-                class="btn-icon"
-                viewBox="0 0 24 24"
-                fill="none"
-                aria-hidden="true"
-              >
-                <rect
-                  x="3"
-                  y="3"
-                  width="7"
-                  height="7"
-                  rx="1.5"
-                  stroke="currentColor"
-                  stroke-width="1.8"
-                />
-                <rect
-                  x="14"
-                  y="3"
-                  width="7"
-                  height="7"
-                  rx="1.5"
-                  stroke="currentColor"
-                  stroke-width="1.8"
-                />
-                <rect
-                  x="3"
-                  y="14"
-                  width="7"
-                  height="7"
-                  rx="1.5"
-                  stroke="currentColor"
-                  stroke-width="1.8"
-                />
-                <rect
-                  x="14"
-                  y="14"
-                  width="7"
-                  height="7"
-                  rx="1.5"
-                  stroke="currentColor"
-                  stroke-width="1.8"
-                />
-              </svg>
-              대표 프로젝트 보기
-            </a>
-            <a href="#contact" class="btn btn-ghost">
-              <svg
-                class="btn-icon"
-                viewBox="0 0 24 24"
-                fill="none"
-                aria-hidden="true"
-              >
-                <rect
-                  x="3"
-                  y="5"
-                  width="18"
-                  height="14"
-                  rx="2"
-                  stroke="currentColor"
-                  stroke-width="1.8"
-                />
-                <path
-                  d="M4 7l8 6 8-6"
-                  stroke="currentColor"
-                  stroke-width="1.8"
-                  stroke-linecap="round"
-                  stroke-linejoin="round"
-                />
-              </svg>
-              연락하기
-            </a>
+      <div class="wrap">
+        <div class="hero-grid">
+          <div class="hero-copy">
+            <p class="hero-role">BACKEND DEVELOPER <span> / </span> FINANCE</p>
+            <h1>안녕하세요, 이채원입니다.</h1>
+            <p class="hero-statement">데이터의 정확성과 거래의 신뢰를<br class="desktop-break" /> 고민하는 개발자입니다.</p>
+            <p class="sub">Java와 Spring으로 금융 업무를 구현합니다. QA 인턴 경험을 바탕으로 안정적인 서비스와 검증 가능한 설계를 지향합니다.</p>
+            <div class="cta">
+              <a href="#projects" class="btn btn-primary">프로젝트 보기 <span aria-hidden="true">↓</span></a>
+              <a href="https://github.com/cheiwonlee" class="btn btn-ghost">GitHub <span aria-hidden="true">↗</span></a>
+              <a href="#contact" class="hero-contact">연락처</a>
+            </div>
+          </div>
+          <div class="hero-portrait">
+            <img src="profile.png" alt="이채원 프로필 사진" width="240" height="280" fetchpriority="low" />
+            <span>CHEIWON LEE</span>
           </div>
         </div>
-
-        <aside class="hero-flow hero-proof" aria-label="주요 경험과 성과">
-          <p class="proof-label">SELECTED EXPERIENCE</p>
-          <div class="proof-item"><strong>6개월</strong><span>라온시큐어 QA 인턴</span></div>
-          <div class="proof-item"><strong>600시간</strong><span>우리WON 청년 IT 아카데미 1기 수료</span></div>
-          <div class="proof-item"><strong>최우수상</strong><span>우리WON 페이데이 · 5인 팀 / 백엔드 전담</span></div>
-          <div class="proof-item"><strong>15주</strong><span>연속 학습일지 작성 · 우수상</span></div>
-          <a class="proof-link" href="https://github.com/cheiwonlee">GitHub 개발 기록 ↗</a>
-        </aside>
+        <div class="hero-highlights" aria-label="주요 경험과 성과">
+          <div><strong>6개월</strong><span>라온시큐어 QA 인턴</span></div>
+          <div><strong>600시간</strong><span>우리WON 청년 IT 아카데미</span></div>
+          <div><strong>최우수 프로젝트상</strong><span>우리WON 페이데이 · 백엔드 전담</span></div>
+        </div>
       </div>
     </header>
 
@@ -159,30 +91,26 @@
     <section class="section" id="projects">
       <div class="wrap">
         <div class="section-head">
-          <div class="eyebrow">Projects</div>
-          <h2>프로젝트</h2>
-          <p>금융 업무 로직, 거래 처리, 데이터 모델링을 중심으로 대표 프로젝트 3개를 선정했습니다. 그 외 개발 경험은 아래 아카이브에서 확인할 수 있습니다.</p>
+          <div class="eyebrow">SELECTED WORK</div>
+          <h2>대표 프로젝트</h2>
+          <p>금융 업무 로직, 거래 처리와 데이터 모델링 경험을 담았습니다.</p>
         </div>
 
         <!-- ▼▼▼ 대표 프로젝트 ▼▼▼ -->
-        <div class="cat-label">
-          <span class="num">01</span>
-          <h3>대표 프로젝트</h3>
-          <div class="rule"></div>
-        </div>
+        
         <div class="proj-grid feature">
           <!-- 대표 1: 우리WON 페이데이 (아카데미 최종 프로젝트 · 최우수상) -->
           <article class="card big feature-lead" id="payday">
             <div class="thumb"><img src="payday.png" alt="우리WON 페이데이 서비스 화면" /></div>
             <div class="body">
-              <div class="kicker">Finance · AI · 팀 5인 · 백엔드 전담</div>
+              <div class="kicker"><span class="project-index">01</span> FINANCE / AI <span class="project-role">백엔드 전담</span></div>
               <h4>우리WON 페이데이 — 월급 배분 AI 서비스</h4>
-              <div class="meta">아카데미 최종 프로젝트 · 백엔드 1인 전담 · 최우수 프로젝트상</div>
-              <p class="desc">사용자가 선택한 월급 원금을 생활비·투자·상환 상황에 맞춰 배분하는 금융 AI 서비스입니다. 5인 팀에서 백엔드를 전담해 API 명세와 ERD를 설계하고 핵심 기능을 구현·배포·시연했습니다. 로그인·금융정보·거래는 모의 데이터이며 실제 금융거래는 수행하지 않습니다.</p>
+              <div class="meta">우리WON 청년 IT 아카데미 · 5인 팀 · 최우수 프로젝트상</div>
+              <p class="desc">선택한 월급 원금을 생활비·투자·상환에 배분하는 금융 AI 서비스. API·DB 설계부터 핵심 기능 구현과 배포·시연까지 백엔드를 전담했습니다. 실제 금융거래가 아닌 모의 서비스입니다.</p>
               <div class="proj-metrics">
-                <div><b>24</b><span>REST API · OpenAPI 3.1 명세·설계</span></div>
-                <div><b>1인</b><span>백엔드 전담 · API·DB·AI 연동</span></div>
-                <div><b>최우수</b><span>아카데미 최종 프로젝트상</span></div>
+                <div><b>24개</b><span>REST API 명세</span></div>
+                <div><b>1인</b><span>백엔드 전담</span></div>
+                <div><b>최우수상</b><span>팀 프로젝트 수상</span></div>
               </div>
               <div class="project-evidence">
                 <h5>설계 · 구현 포인트</h5>
@@ -218,19 +146,14 @@
           <article class="card big" id="won-pick">
             <div class="thumb"><img src="won-pick.png" alt="WON-pick 서비스 화면" /></div>
             <div class="body">
-              <div class="kicker">Backend · 팀 실습 · 단독 담당</div>
+              <div class="kicker"><span class="project-index">02</span> BACKEND / TRADE <span class="project-role">거래 서버 단독 담당</span></div>
               <h4>WON-pick — 거래(Trade) 서버</h4>
               <div class="meta">우리WON 아카데미 · Trade 서버 단독 담당</div>
-              <p class="desc">
-                약 70명을 대상으로 한 중고거래 서비스의 거래 서버. 예약 생성 →
-                결제 요청 → 모의 결제 → 구매 확정 → 취소·환불로 이어지는 거래
-                상태머신을 구현하고, 거래번호 기반 멱등 키로 재시도 안전성을
-                확보했습니다. Market·Chat·Payment 서버와 분산 환경에서 연동됩니다.
-              </p>
+              <p class="desc">중고거래 서비스의 거래 서버를 설계·구현했습니다. 예약부터 모의 결제·구매 확정·취소·환불까지 상태를 관리하고, 거래번호 기반 멱등 키와 외부 서버 연동을 적용했습니다.</p>
               <div class="proj-metrics">
-                <div><b>5</b><span>거래 상태 · 예약~환불 생명주기</span></div>
-                <div><b>70</b><span>교육 참여자 · 실습 대상 규모</span></div>
-                <div><b>1인</b><span>Trade 서버 단독 설계·구현</span></div>
+                <div><b>5단계</b><span>거래 흐름</span></div>
+                <div><b>약 70명</b><span>교육 실습 대상</span></div>
+                <div><b>1인</b><span>Trade 서버 전담</span></div>
               </div>
               <div class="project-evidence">
                 <h5>설계 · 구현 포인트</h5>
@@ -250,18 +173,20 @@
 
           <!-- 대표 3: 사망자 명의 금융거래 차단 DB -->
           <article class="card big" id="financial-db">
-            <div class="thumb thumb-blank db-visual" aria-label="금융거래 차단 DB 설계 개념"><div><span class="db-visual-kicker">FINANCIAL DATA MODEL</span><strong>정규화 · 이력 관리 · 무결성</strong><span class="thumb-note">계정계 · 대외계 · 채널계 · 정보계</span></div></div>
+            <div class="thumb thumb-blank db-visual" aria-label="금융거래 차단 데이터 모델 개념도">
+              <div class="db-diagram">
+                <div class="db-diagram-label">FINANCIAL DATA MODEL <span> / </span> CONCEPT</div>
+                <div class="db-node db-node-main">차단 요청 <small>업무 이벤트</small></div>
+                <div class="db-connector" aria-hidden="true"></div>
+                <div class="db-nodes"><div class="db-node">고객·계좌<small>참조 무결성</small></div><div class="db-node">차단 상태<small>업무 제약</small></div><div class="db-node">이력<small>SCD Type 2</small></div></div>
+                <p>3NF 정규화 · 상태 이력 · 데이터 정합성</p>
+              </div>
+            </div>
             <div class="body">
-              <div class="kicker">Finance · DB 설계 · 2인</div>
+              <div class="kicker"><span class="project-index">03</span> FINANCE / DATABASE <span class="project-role">DB 설계·구현</span></div>
               <h4>사망자 명의 금융거래 신속차단 DB</h4>
               <div class="meta">데이터베이스 과목 · 설계·구현·검증·문서 전담 (팀원: 법령 조사)</div>
-              <p class="desc">
-                금융위원회가 2026년 9월 시행한 「사망자 명의 금융거래 신속차단」
-                제도를 은행의 계정계·대외계·채널계·정보계 관점으로 모델링한 금융
-                데이터베이스입니다. 3NF와 이력 관리(SCD Type 2)를 기준으로
-                설계했습니다. 실제 금융기관 시스템이 아니라, 공개된 제도에서
-                요구사항을 추출해 재구성한 학습 프로젝트입니다.
-              </p>
+              <p class="desc">공개된 금융거래 신속차단 제도를 3NF와 SCD Type 2 기준으로 모델링한 학습 프로젝트. DB 설계·JDBC 업무 로직·검증·문서를 전담했습니다. 실제 금융기관 시스템은 아닙니다.</p>
               <div class="proj-metrics">
                 <div><b>30</b><span>테이블 · 업무 요구사항 구조화</span></div>
                 <div><b>68</b><span>FK · 참조 무결성</span></div>
@@ -678,13 +603,13 @@
         </div>
         <div class="about">
           <!-- 사진 자리 -->
-          <div class="portrait"><img src="profile.png" alt="이채원 프로필 사진" /></div>
+          <div class="about-heading"><strong>품질에서 시작해,<br />금융 백엔드로.</strong><span>QA · Backend · Database</span></div>
 
           <!-- 자기소개 텍스트 -->
           <div class="bio">
             <p>라온시큐어 QA 인턴으로 근무하며 재현하기 어려운 오류의 조건을 좁혀 원인을 추적했습니다. 작은 오류도 사용자 신뢰에 영향을 줄 수 있다는 경험을 통해 금융 서비스의 품질과 안정성에 관심을 갖게 되었습니다.</p>
             <p>우리WON 청년 IT 아카데미에서 금융 업무를 데이터 구조와 API로 구현했습니다. 최종 프로젝트에서는 백엔드를 전담하며 API 명세, 데이터베이스 설계, 금융 업무 로직과 AI 연동을 담당했습니다. 팀과 함께 최우수 프로젝트상을 수상했습니다.</p>
-            <p class="education-note">상명대학교 컴퓨터과학전공 · 2027년 8월 졸업 예정</p>
+            <p class="education-note">상명대학교 SW융합학부 컴퓨터과학전공</p>
             <div class="tags">
               <span class="tag"># 금융IT</span>
               <span class="tag"># 데이터 · 백엔드</span>
@@ -1160,7 +1085,7 @@
             btn.type = "button";
             btn.className = "card-detail";
             btn.innerHTML =
-              '자세히 보기<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M9 6l6 6-6 6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+              '상세 보기<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M9 6l6 6-6 6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>';
             btn.setAttribute("aria-haspopup", "dialog");
             foot.appendChild(btn);
             body.appendChild(foot);
