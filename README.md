@@ -1,8 +1,8 @@
-# 이채원 (Lee Chaewon) · 금융 백엔드 지향 개발자
+# 이채원 (Cheiwon Lee) · 금융 IT 백엔드 개발자
 
 > **거래의 흐름을 설계하고, 데이터의 정합성을 지키는 개발자.**
-> 기획한 요구사항을 데이터 구조로 설계하고 API로 사용자 경험까지 구현해 왔습니다.
-> 프론트엔드 경험을 토대로, 거래 처리와 데이터 정합성을 다루는 금융 백엔드 개발자를 지향합니다.
+> 금융 업무를 API와 데이터 구조로 구현하며, 거래 처리와 데이터 정합성 및 안정성을 고민합니다.
+> 라온시큐어 QA 인턴 6개월 · 우리WON 청년 IT 아카데미 600시간 · 최우수 프로젝트상(팀) · 학습일지 우수상.
 
 - 🌐 **포트폴리오** — https://portfolio-psi-ashen-57.vercel.app/
 - 📧 **Email** — cheiwonlee.dev@gmail.com
@@ -38,6 +38,8 @@
 - **지표**: REST API 24개 명세·설계 · 백엔드 1인 전담 · 아카데미 최종 프로젝트 최우수상
 - **스택**: Java 21 · Spring Boot 4.1 · Spring AI · Spring Data JPA · PostgreSQL 17 · JWT · Docker · AWS
 - 서비스: https://wonpayday.site
+- Mock 데모: https://payday-intro.vercel.app/demo/payday/intro
+- 팀 GitHub: https://github.com/won-payday
 - Backend GitHub: https://github.com/won-payday/backend
 
 ### 2. WON-pick — 거래(Trade) 서버 · `Backend`
@@ -47,7 +49,7 @@
 - 예약 생성 → 결제 요청 → 모의 결제 → 구매 확정 → 취소·환불로 이어지는 **거래 상태머신** 구현
 - 거래번호 기반 **멱등 키**로 재시도 안전성 확보
 - Market·Chat·Payment 서버와 분산 환경에서 연동
-- **지표**: 거래 상태 5단계 · 대상 사용자 70명 · Trade 서버 1인 단독 설계·구현
+- **지표**: 거래 상태 5단계 · 교육 실습 대상 약 70명 · Trade 서버 1인 단독 설계·구현
 - **스택**: Spring Boot 4 · Java 17 · Spring MVC · JDBC · MySQL · Docker
 - GitHub: https://github.com/won-pick/trade-service
 
@@ -62,13 +64,15 @@
 - GitHub: https://github.com/Doo-Lee01/deceased-account-block-db
 - 개발 기록: https://lxvxxu.tistory.com/210
 
+## 추가 대표 프로젝트
+
 ### 4. TicketRush — 콘서트 예매 · `Full Service` (졸업 프로젝트)
 
 대규모 트래픽과 좌석 중복 예매를 고려한 콘서트 티켓 예매 서비스. **프론트엔드를 담당**했습니다.
 
 - 좌석 선택 UI, Socket.io 기반 **실시간 좌석 동기화**, QR 티켓, 관리자 판매 대시보드(Recharts), 결제·인증 연동 화면
-- 좌석 상태와 서버 응답의 동기화, 비동기 데이터와 클라이언트 상태 분리를 경험 (결제·동시성 제어는 백엔드 담당 영역)
-- **지표**: 359 커밋 · 약 1년 지속 개발
+- 좌석 상태와 서버 응답의 동기화, 비동기 데이터와 클라이언트 상태 분리를 경험 (결제·동시성 제어는 백엔드 담당 영역, Toss Payments SDK 직접 연동은 미구현)
+- **지표**: 약 1년 지속 개발 경험
 - **스택**: React 18 · TypeScript · Zustand · TanStack Query · Socket.io · Recharts
 - 데모(목업): https://ticketrush-frontend-demo.vercel.app/
 - GitHub: https://github.com/TicketRush/TicketRush-frontend
@@ -77,8 +81,8 @@
 
 야간 CCTV 영상에서 이상 움직임을 감지해 알림을 주는 웹 서비스. 2인 팀장으로 **영상처리 서버와 프론트엔드를 모두 담당**했습니다.
 
-- AI 모델 대신 전통 영상처리 기법을 택해 CDnet(tramStation)으로 비교 벤치마크 수행
-- **지표**: AI 기준선(MOG2) 대비 92.1% 성능 · 벤치마크 2,501 프레임
+- 전통 영상처리 기법을 택해 CDnet(tramStation)으로 MOG2 배경 차분 기준선과 비교 벤치마크 수행
+- **지표**: 벤치마크 2,501 프레임 (세부 측정 지표 확인 전 상대 성능 수치 제외)
 - **스택**: React · TypeScript · Python · FastAPI · OpenCV · WebSocket
 - 홈페이지: https://cseetv-fe.vercel.app/
 - GitHub: https://github.com/cseetv/cseetv_ip
@@ -117,4 +121,4 @@
 
 ---
 
-<p align="center"><sub>© 2026 이채원 (Lee Chaewon) · 금융 IT 개발자</sub></p>
+<p align="center"><sub>© 2026 이채원 (Cheiwon Lee) · 금융 IT 개발자</sub></p>
