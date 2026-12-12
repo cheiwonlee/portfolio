@@ -1,8 +1,6 @@
-# 이채원 (Cheiwon Lee) · 금융 IT 백엔드 개발자
+# 이채원 · Backend Developer
 
-> **거래의 흐름을 설계하고, 데이터의 정합성을 지키는 개발자.**
-> 금융 업무를 API와 데이터 구조로 구현하며, 거래 처리와 데이터 정합성 및 안정성을 고민합니다.
-> 라온시큐어 QA 인턴 6개월 · 우리WON 청년 IT 아카데미 600시간 · 최우수 프로젝트상(팀) · 학습일지 우수상.
+> Java와 Spring을 중심으로 백엔드를 개발합니다. 라온시큐어 QA 인턴과 우리WON 청년 IT 아카데미에서의 금융 IT 프로젝트를 통해 거래 처리, API 설계, 데이터베이스 모델링을 경험했습니다.
 
 - 🌐 **포트폴리오** — https://portfolio-psi-ashen-57.vercel.app/
 - 📧 **Email** — cheiwonlee.dev@gmail.com
