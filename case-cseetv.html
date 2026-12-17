@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>cseetv — 야간 CCTV 이상행동 감지 · 상세 케이스 · 이채원</title>
+<meta name="description" content="전통 영상처리 파이프라인으로 AI 기준선의 92.1% 성능을 달성한 야간 CCTV 이상 움직임 감지 시스템 케이스." />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700;800&family=Noto+Sans+KR:wght@400;500;700;800&display=swap" rel="stylesheet" />
+<style>
+:root{--paper:#f4f6fa;--surface:#fff;--ink:#0f1420;--ink-2:#2a3346;--muted:#5c6472;--faint:#8a92a3;
+--accent:#315c9e;--accent-deep:#23477e;--accent-soft:#eaf0fa;--line:#e1e5e9;--line-2:#ccd4de;
+--ok:#1f8f5f;--ok-soft:#e7f6ee;--warn:#9a6a00;--warn-soft:#fdf3dc;
+--mono:"Sora",system-ui,sans-serif;--kr:"Noto Sans KR",system-ui,sans-serif;--radius:14px;}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;background:var(--paper);color:var(--ink-2);font-family:var(--kr);line-height:1.72;font-size:15.5px;-webkit-font-smoothing:antialiased;
+background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px);background-size:30px 30px;background-position:center -1px;}
+.wrap{max-width:940px;margin:0 auto;padding:0 22px}
+a{color:var(--accent);text-decoration:none}a:hover{text-decoration:underline}
+h1,h2,h3,h4{font-family:var(--kr);color:var(--ink);letter-spacing:-.01em;margin:0}
+.topbar{position:sticky;top:0;z-index:20;background:rgba(244,246,250,.86);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.topbar .wrap{display:flex;align-items:center;justify-content:space-between;height:54px}
+.topbar a.back{font-family:var(--mono);font-weight:600;font-size:13.5px;color:var(--ink)}
+.topbar .crumb{font-family:var(--mono);font-size:12px;color:var(--faint)}
+.hero{padding:52px 0 30px}
+.eyebrow{font-family:var(--mono);font-size:12.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--accent-deep)}
+.hero h1{font-size:32px;font-weight:800;line-height:1.24;margin:12px 0 10px}
+.hero .lead{font-size:16px;color:var(--ink-2);max-width:70ch}
+.badges{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0 14px}
+.badge{font-family:var(--mono);font-size:12px;font-weight:700;padding:5px 11px;border-radius:999px;background:var(--accent-soft);color:var(--accent-deep);border:1px solid #d5e0ef}
+.hlinks{display:flex;flex-wrap:wrap;gap:10px;margin-top:8px}
+.hlinks a{font-family:var(--mono);font-size:13px;font-weight:600;padding:8px 14px;border:1px solid var(--line-2);border-radius:10px;background:var(--surface);color:var(--ink)}
+.hlinks a.primary{background:var(--accent);color:#fff;border-color:var(--accent)}
+.metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:26px 0 8px}
+.metric{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:16px 12px;text-align:center}
+.metric b{display:block;font-family:var(--mono);font-size:22px;font-weight:800;color:var(--ink);line-height:1}
+.metric span{display:block;margin-top:6px;font-size:11.5px;color:var(--muted);line-height:1.35}
+.metric-note{font-size:12px;color:var(--faint);margin-top:8px}
+section{padding:30px 0;border-top:1px solid var(--line)}
+.sec-eyebrow{font-family:var(--mono);font-size:12px;font-weight:700;letter-spacing:.05em;color:var(--accent);text-transform:uppercase}
+.sec-title{font-size:23px;font-weight:800;margin:6px 0 14px}
+p{margin:0 0 12px}
+.role-list{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:1fr 1fr;gap:10px 22px}
+.role-list li{position:relative;padding-left:20px;font-size:14.5px}
+.role-list li::before{content:"→";position:absolute;left:0;color:var(--accent);font-family:var(--mono)}
+.role-list li b{color:var(--ink)}
+figure{margin:16px 0 8px;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:18px;overflow:auto}
+figure svg{display:block;width:100%;height:auto;min-width:620px}
+figcaption{font-size:12.5px;color:var(--muted);margin-top:10px;font-family:var(--mono)}
+.ablation{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:20px;margin:14px 0}
+.bar{display:grid;grid-template-columns:170px 1fr 60px;align-items:center;gap:12px;margin:9px 0;font-size:13.5px}
+.bar .name{font-weight:600;color:var(--ink)}
+.bar .track{background:#eef1f6;border-radius:6px;height:22px;overflow:hidden}
+.bar .fill{height:100%;background:var(--line-2)}
+.bar.mine .fill{background:var(--accent)}
+.bar.ai .fill{background:#8a92a3}
+.bar .val{font-family:var(--mono);font-weight:700;text-align:right;color:var(--ink)}
+.cards{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:14px 0}
+.dcard{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:18px}
+.dcard h4{font-size:15.5px;font-weight:800;margin-bottom:6px}
+.dcard .why{font-size:13.5px;color:var(--ink-2)}
+.dcard code{font-family:var(--mono);background:#eef1f6;padding:1px 6px;border-radius:5px;font-size:12.5px}
+.honesty{background:#0f1420;color:#dfe5f0;border-radius:14px;padding:22px 24px;margin:18px 0}
+.honesty h3{color:#fff;font-size:16px;margin-bottom:10px}
+.honesty ul{margin:0;padding-left:18px}.honesty li{margin:6px 0;font-size:14px;color:#c2cbdb}.honesty b{color:#fff}
+footer{padding:34px 0 60px;border-top:1px solid var(--line);color:var(--muted);font-size:13px}footer a{font-family:var(--mono)}
+@media (max-width:760px){.metrics{grid-template-columns:repeat(2,1fr)}.role-list,.cards{grid-template-columns:1fr}.hero h1{font-size:25px}.bar{grid-template-columns:120px 1fr 48px}}
+</style>
+</head>
+<body>
+<div class="topbar"><div class="wrap">
+  <a class="back" href="index.html">← 포트폴리오</a>
+  <span class="crumb">CASE STUDY · cseetv · Computer Vision</span>
+</div></div>
+
+<header class="hero"><div class="wrap">
+  <div class="eyebrow">Computer Vision · 영상처리</div>
+  <h1>cseetv — 야간 CCTV 이상 움직임 감지</h1>
+  <p class="lead">야간 CCTV 영상에서 사람·움직임을 감지해 실시간으로 알리는 시스템입니다. 영상처리 교과목 2인 팀 프로젝트로, 저는 팀장을 맡아 <b>영상처리 서버와 프론트엔드를 모두 구현</b>했습니다. 핵심 질문은 "AI 모델 없이 <b>전통 영상처리</b>만으로 어디까지 가능한가"였습니다.</p>
+  <div class="badges">
+    <span class="badge">영상처리 교과목 · 2인 팀</span>
+    <span class="badge">서버·프론트 구현 담당</span>
+    <span class="badge">Python · OpenCV · FastAPI · React PWA</span>
+  </div>
+  <div class="hlinks">
+    <a class="primary" href="https://cseetv-fe.vercel.app/" target="_blank" rel="noopener">서비스 ↗</a>
+    <a href="https://github.com/cseetv/cseetv_ip" target="_blank" rel="noopener">영상처리 서버 GitHub ↗</a>
+    <a href="https://github.com/cseetv/cseetv_fe" target="_blank" rel="noopener">프론트 GitHub ↗</a>
+  </div>
+  <div class="metrics">
+    <div class="metric"><b>0.566</b><span>Pixel F1 (Running Avg)</span></div>
+    <div class="metric"><b>92.1%</b><span>AI(MOG2) 대비 성능</span></div>
+    <div class="metric"><b>2,501</b><span>벤치마크 프레임</span></div>
+    <div class="metric"><b>6단계</b><span>영상처리 파이프라인</span></div>
+  </div>
+  <p class="metric-note">※ CDnet tramStation 데이터셋 실측. AI를 "대체"가 아니라 "비교 기준"으로 둔 교과목 학습 프로젝트입니다.</p>
+</div></header>
+
+<main>
+<section id="problem"><div class="wrap">
+  <div class="sec-eyebrow">01 · Problem</div>
+  <h2 class="sec-title">문제 — AI 없이 전통 영상처리로 어디까지</h2>
+  <p>야간 CCTV는 조명이 약하고 그림자·노이즈가 많아, 단순 프레임 차이만으로는 오탐이 많습니다. 목표는 무거운 AI 모델에 의존하지 않고, <b>수업에서 배운 고전 영상처리 기법을 단계적으로 조합</b>해 실용적인 감지 성능을 내고, 그 결과를 AI 기준선(MOG2)과 정량 비교하는 것이었습니다.</p>
+</div></section>
+
+<section id="role"><div class="wrap">
+  <div class="sec-eyebrow">02 · My Role</div>
+  <h2 class="sec-title">내 역할 — 서버·프론트·실험 구현</h2>
+  <p>2인 팀의 팀장으로 영상처리 서버, 실험·벤치마크, 프론트엔드를 구현했습니다. (두 저장소 커밋 대부분이 본인 작업)</p>
+  <ul class="role-list">
+    <li><b>영상처리 파이프라인</b> — 6단계 기법 조합 설계·구현 (OpenCV)</li>
+    <li><b>실험·벤치마크</b> — 파라미터 튜닝과 AI 기준선 정량 비교</li>
+    <li><b>실시간 서버</b> — FastAPI + WebSocket 프레임 스트리밍</li>
+    <li><b>프론트엔드</b> — React 실시간 뷰어 + PWA 알림</li>
+  </ul>
+</div></section>
+
+<section id="pipeline"><div class="wrap">
+  <div class="sec-eyebrow">03 · Pipeline</div>
+  <h2 class="sec-title">영상처리 파이프라인 — 수업 기법을 단계로</h2>
+  <p>각 단계는 수업에서 배운 토픽(히스토그램 평활화·가우시안 필터·이미지 차·모폴로지 등)을 실제 문제에 적용한 것입니다.</p>
+  <figure aria-label="cseetv 영상처리 파이프라인">
+    <svg viewBox="0 0 980 170" xmlns="http://www.w3.org/2000/svg" font-family="Sora, sans-serif">
+      <defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#315c9e"/></marker></defs>
+      <g font-size="13" text-anchor="middle">
+        <rect x="8" y="55" width="92" height="50" rx="9" fill="#eef2f8" stroke="#c7d3e4"/><text x="54" y="78" font-weight="700" fill="#23477e">입력</text><text x="54" y="94" font-size="10.5" fill="#8a92a3">야간 프레임</text>
+        <rect x="140" y="55" width="110" height="50" rx="9" fill="#eaf0fa" stroke="#9bb3d6"/><text x="195" y="78" font-weight="700" fill="#23477e">① CLAHE</text><text x="195" y="94" font-size="10.5" fill="#8a92a3">밝기 보정</text>
+        <rect x="290" y="55" width="110" height="50" rx="9" fill="#eaf0fa" stroke="#9bb3d6"/><text x="345" y="78" font-weight="700" fill="#23477e">② Gaussian</text><text x="345" y="94" font-size="10.5" fill="#8a92a3">노이즈 제거</text>
+        <rect x="440" y="48" width="120" height="64" rx="9" fill="#e7f6ee" stroke="#8fd3b2"/><text x="500" y="72" font-weight="700" fill="#1f8f5f">③ Running Avg</text><text x="500" y="90" font-size="10.5" fill="#2a6b4e">움직임 감지(핵심)</text>
+        <rect x="600" y="55" width="110" height="50" rx="9" fill="#eaf0fa" stroke="#9bb3d6"/><text x="655" y="78" font-weight="700" fill="#23477e">④ Morphology</text><text x="655" y="94" font-size="10.5" fill="#8a92a3">후처리</text>
+        <rect x="750" y="55" width="100" height="50" rx="9" fill="#eaf0fa" stroke="#9bb3d6"/><text x="800" y="75" font-weight="700" fill="#23477e">⑤ Shadow</text><text x="800" y="90" font-size="10" fill="#8a92a3">⑥ ROI</text>
+        <rect x="890" y="55" width="82" height="50" rx="9" fill="#eef2f8" stroke="#c7d3e4"/><text x="931" y="78" font-weight="700" fill="#23477e">감지</text><text x="931" y="94" font-size="10.5" fill="#8a92a3">결과</text>
+      </g>
+      <g stroke="#315c9e" stroke-width="2" fill="none">
+        <line x1="100" y1="80" x2="138" y2="80" marker-end="url(#a)"/>
+        <line x1="250" y1="80" x2="288" y2="80" marker-end="url(#a)"/>
+        <line x1="400" y1="80" x2="438" y2="80" marker-end="url(#a)"/>
+        <line x1="560" y1="80" x2="598" y2="80" marker-end="url(#a)"/>
+        <line x1="710" y1="80" x2="748" y2="80" marker-end="url(#a)"/>
+        <line x1="850" y1="80" x2="888" y2="80" marker-end="url(#a)"/>
+      </g>
+    </svg>
+    <figcaption>6단계 파이프라인 (cseetv_ip · app/processing/pipeline.py 기준)</figcaption>
+  </figure>
+</div></section>
+
+<section id="experiment"><div class="wrap">
+  <div class="sec-eyebrow">04 · Experiment</div>
+  <h2 class="sec-title">실험 — 한 단계씩 더하며 성능을 측정</h2>
+  <p>기법을 하나씩 더해가며 CDnet tramStation 2,501프레임에서 Pixel F1을 측정하고, AI 기준선(MOG2)과 비교했습니다.</p>
+  <div class="ablation">
+    <div class="bar"><span class="name">Frame Diff (기본)</span><span class="track"><span class="fill" style="width:66%"></span></span><span class="val">0.407</span></div>
+    <div class="bar"><span class="name">+ Morphology</span><span class="track"><span class="fill" style="width:77%"></span></span><span class="val">0.471</span></div>
+    <div class="bar mine"><span class="name">Running Average ★</span><span class="track"><span class="fill" style="width:92%"></span></span><span class="val">0.566</span></div>
+    <div class="bar ai"><span class="name">MOG2 (AI 기준선)</span><span class="track"><span class="fill" style="width:100%"></span></span><span class="val">0.614</span></div>
+  </div>
+  <p><b>전통 기법(Running Average)으로 AI(MOG2)의 92.1% 성능</b>을 냈습니다. 또 임계값 T·배경 모델 계수를 튜닝하고, 효과 없이 <b>140배 느린</b> 기법(fastNlMeans)은 기각하는 등 "왜 이 설정인가"를 실험 근거로 남겼습니다.</p>
+</div></section>
+
+<section id="realtime"><div class="wrap">
+  <div class="sec-eyebrow">05 · Real-time</div>
+  <h2 class="sec-title">실시간 서버 · PWA 알림</h2>
+  <div class="cards">
+    <div class="dcard">
+      <h4>WebSocket 프레임 스트리밍</h4>
+      <p class="why">FastAPI + WebSocket으로 처리된 프레임과 감지 결과를 실시간으로 프론트에 전송합니다.</p>
+    </div>
+    <div class="dcard">
+      <h4>React 뷰어 + PWA 알림</h4>
+      <p class="why">React 18로 실시간 뷰어를 만들고, 이상 감지 시 Notification API·Service Worker로 알림을 띄우는 PWA로 구현했습니다.</p>
+    </div>
+  </div>
+</div></section>
+
+<div class="wrap"><div class="honesty">
+  <h3>이 케이스에서 지킨 "사실만 쓴다" 원칙</h3>
+  <ul>
+    <li><b>교과목 학습 프로젝트</b> — 수업에서 배운 영상처리 기법을 적용·검증한 프로젝트입니다.</li>
+    <li><b>AI는 대체가 아니라 비교 기준</b> — 전통 기법의 성능을 AI(MOG2) 기준선과 정량 비교한 것이지, AI를 이겼다는 뜻이 아닙니다.</li>
+    <li><b>수치의 범위를 명시</b> — F1 수치는 CDnet tramStation 단일 데이터셋 기준입니다.</li>
+    <li><b>역할 구분</b> — 서버·프론트·실험 코드는 본인 작업(커밋 대부분), 2인 팀 프로젝트입니다.</li>
+  </ul>
+</div></div>
+</main>
+
+<footer><div class="wrap">
+  <p>이채원 · cseetv 야간 CCTV 이상 움직임 감지 · 영상처리 교과목(2인 팀)</p>
+  <p><a href="index.html">← 포트폴리오로 돌아가기</a> &nbsp;·&nbsp; <a href="https://github.com/cseetv/cseetv_ip" target="_blank" rel="noopener">GitHub ↗</a></p>
+</div></footer>
+</body>
+</html>
