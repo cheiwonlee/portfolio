@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>사망자 명의 금융거래 차단 DB — 상세 케이스 · 이채원</title>
+<meta name="description" content="금융위 제도 기반 '사망자 명의 금융거래 신속차단' 데이터베이스 설계·구현·검증 케이스 — 30 테이블, 무결성 제약, 이력 관리, 동시성 실습." />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700;800&family=Noto+Sans+KR:wght@400;500;700;800&display=swap" rel="stylesheet" />
+<style>
+:root{
+  --paper:#f4f6fa; --surface:#ffffff; --ink:#0f1420; --ink-2:#2a3346; --muted:#5c6472; --faint:#8a92a3;
+  --accent:#315c9e; --accent-deep:#23477e; --accent-soft:#eaf0fa; --line:#e1e5e9; --line-2:#ccd4de;
+  --ok:#1f8f5f; --ok-soft:#e7f6ee; --warn:#9a6a00; --warn-soft:#fdf3dc;
+  --mono:"Sora",system-ui,sans-serif; --kr:"Noto Sans KR",system-ui,sans-serif; --radius:14px;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--paper);color:var(--ink-2);font-family:var(--kr);line-height:1.72;font-size:15.5px;-webkit-font-smoothing:antialiased;
+  background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px);
+  background-size:30px 30px;background-position:center -1px;}
+.wrap{max-width:940px;margin:0 auto;padding:0 22px}
+a{color:var(--accent);text-decoration:none} a:hover{text-decoration:underline}
+h1,h2,h3,h4{font-family:var(--kr);color:var(--ink);letter-spacing:-.01em;margin:0}
+.topbar{position:sticky;top:0;z-index:20;background:rgba(244,246,250,.86);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.topbar .wrap{display:flex;align-items:center;justify-content:space-between;height:54px}
+.topbar a.back{font-family:var(--mono);font-weight:600;font-size:13.5px;color:var(--ink)}
+.topbar .crumb{font-family:var(--mono);font-size:12px;color:var(--faint)}
+.hero{padding:52px 0 30px}
+.eyebrow{font-family:var(--mono);font-size:12.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--accent-deep)}
+.hero h1{font-size:32px;font-weight:800;line-height:1.24;margin:12px 0 10px}
+.hero .lead{font-size:16px;color:var(--ink-2);max-width:70ch}
+.badges{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0 14px}
+.badge{font-family:var(--mono);font-size:12px;font-weight:700;padding:5px 11px;border-radius:999px;background:var(--accent-soft);color:var(--accent-deep);border:1px solid #d5e0ef}
+.hlinks{display:flex;flex-wrap:wrap;gap:10px;margin-top:8px}
+.hlinks a{font-family:var(--mono);font-size:13px;font-weight:600;padding:8px 14px;border:1px solid var(--line-2);border-radius:10px;background:var(--surface);color:var(--ink)}
+.hlinks a.primary{background:var(--accent);color:#fff;border-color:var(--accent)}
+.metrics{display:grid;grid-template-columns:repeat(6,1fr);gap:12px;margin:26px 0 8px}
+.metric{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px 10px;text-align:center}
+.metric b{display:block;font-family:var(--mono);font-size:21px;font-weight:800;color:var(--ink);line-height:1}
+.metric span{display:block;margin-top:6px;font-size:11px;color:var(--muted);line-height:1.35}
+.metric-note{font-size:12px;color:var(--faint);margin-top:8px}
+section{padding:30px 0;border-top:1px solid var(--line)}
+.sec-eyebrow{font-family:var(--mono);font-size:12px;font-weight:700;letter-spacing:.05em;color:var(--accent);text-transform:uppercase}
+.sec-title{font-size:23px;font-weight:800;margin:6px 0 14px}
+p{margin:0 0 12px}
+.role-list{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:1fr 1fr;gap:10px 22px}
+.role-list li{position:relative;padding-left:20px;font-size:14.5px}
+.role-list li::before{content:"→";position:absolute;left:0;color:var(--accent);font-family:var(--mono)}
+.role-list li b{color:var(--ink)}
+figure{margin:16px 0 8px;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px;overflow:auto}
+figure img{display:block;width:100%;height:auto;min-width:720px}
+figcaption{font-size:12.5px;color:var(--muted);margin-top:10px;font-family:var(--mono)}
+.cards{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:14px 0}
+.dcard{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:18px}
+.dcard h4{font-size:15.5px;font-weight:800;margin-bottom:6px}
+.dcard .why{font-size:13.5px;color:var(--ink-2)}
+.dcard code{font-family:var(--mono);background:#eef1f6;padding:1px 6px;border-radius:5px;font-size:12.5px}
+.split{background:var(--surface);border:1px solid var(--line);border-radius:12px;overflow:hidden;margin:14px 0}
+.split .row{display:grid;grid-template-columns:200px 1fr;border-top:1px solid var(--line)}
+.split .row:first-child{border-top:0}
+.split .k{background:#f7f9fc;padding:12px 14px;font-weight:700;color:var(--ink);font-size:13.5px;border-right:1px solid var(--line);font-family:var(--mono)}
+.split .v{padding:12px 14px;font-size:14px}
+.lab{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:22px;margin:14px 0}
+.lab h4{font-size:16px;font-weight:800;margin-bottom:4px}
+.lab .tech{font-family:var(--mono);font-size:12px;color:var(--muted);margin-bottom:12px}
+.labgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+.labrow{border:1px solid var(--line);border-radius:10px;padding:11px 13px;font-size:13.5px}
+.labrow b{color:var(--ink);font-family:var(--mono);font-size:12.5px}
+.codeblock{font-family:var(--mono);font-size:12px;background:#0f1420;color:#d8e0ee;border-radius:10px;padding:14px 16px;overflow:auto;line-height:1.6;margin:10px 0}
+.codeblock .c{color:#8a97ad}
+.result{display:flex;flex-wrap:wrap;gap:16px;margin:14px 0 2px;padding:14px;background:var(--ok-soft);border:1px solid #cfe9db;border-radius:10px}
+.result div{text-align:center}
+.result b{display:block;font-family:var(--mono);font-size:17px;font-weight:800;color:var(--ok);line-height:1}
+.result span{display:block;font-size:11px;color:#2a6b4e;margin-top:4px}
+.honesty{background:#0f1420;color:#dfe5f0;border-radius:14px;padding:22px 24px;margin:18px 0}
+.honesty h3{color:#fff;font-size:16px;margin-bottom:10px}
+.honesty ul{margin:0;padding-left:18px}
+.honesty li{margin:6px 0;font-size:14px;color:#c2cbdb}
+.honesty b{color:#fff}
+footer{padding:34px 0 60px;border-top:1px solid var(--line);color:var(--muted);font-size:13px}
+footer a{font-family:var(--mono)}
+@media (max-width:760px){.metrics{grid-template-columns:repeat(3,1fr)}.role-list,.cards,.labgrid{grid-template-columns:1fr}.hero h1{font-size:25px}.split .row{grid-template-columns:120px 1fr}}
+</style>
+</head>
+<body>
+
+<div class="topbar"><div class="wrap">
+  <a class="back" href="index.html">← 포트폴리오</a>
+  <span class="crumb">CASE STUDY · 사망자 금융거래 차단 DB</span>
+</div></div>
+
+<header class="hero"><div class="wrap">
+  <div class="eyebrow">Database · 금융 도메인 모델링</div>
+  <h1>사망자 명의 금융거래 신속차단 — DB 설계</h1>
+  <p class="lead">2026년 9월 시행된 「사망자 명의 금융거래 신속차단」 제도를 바탕으로, 사망정보 수신 → 계좌 차단 → 예외인출 → 감사·집계까지의 금융 업무 흐름을 데이터 모델로 설계한 프로젝트입니다. 2인 팀에서 저는 <b>DB 설계·구현·검증·문서를 전담</b>했습니다.</p>
+  <div class="badges">
+    <span class="badge">DB 교과목 · 2인 팀</span>
+    <span class="badge">설계·구현·검증·문서 전담</span>
+    <span class="badge">MySQL 8.0 · InnoDB · 순수 JDBC</span>
+  </div>
+  <div class="hlinks">
+    <a class="primary" href="https://doo-lee01.github.io/deceased-account-block-db/" target="_blank" rel="noopener">프로젝트 허브 ↗</a>
+    <a href="https://doo-lee01.github.io/deceased-account-block-db/simulator.html" target="_blank" rel="noopener">시뮬레이터 ↗</a>
+    <a href="https://doo-lee01.github.io/deceased-account-block-db/presentation.html" target="_blank" rel="noopener">발표 자료 ↗</a>
+    <a href="https://github.com/Doo-Lee01/deceased-account-block-db" target="_blank" rel="noopener">GitHub ↗</a>
+    <a href="https://lxvxxu.tistory.com/210" target="_blank" rel="noopener">개발 기록 ↗</a>
+  </div>
+
+  <div class="metrics">
+    <div class="metric"><b>30</b><span>테이블 (5 스키마)</span></div>
+    <div class="metric"><b>321</b><span>컬럼</span></div>
+    <div class="metric"><b>68</b><span>FOREIGN KEY</span></div>
+    <div class="metric"><b>42</b><span>CHECK 제약</span></div>
+    <div class="metric"><b>14</b><span>업무 시나리오</span></div>
+    <div class="metric"><b>14/14</b><span>검증 통과</span></div>
+  </div>
+  <p class="metric-note">※ 수치는 저장소 <code>schema.sql</code>·README의 실제 값(MySQL 8.0.46 실행 확인). 실제 금융기관 시스템 구현이 아니라 공개 제도에서 요구사항을 추출해 재구성한 <b>학습 프로젝트</b>입니다.</p>
+</div></header>
+
+<main>
+
+<section id="problem"><div class="wrap">
+  <div class="sec-eyebrow">01 · Problem</div>
+  <h2 class="sec-title">문제 — "사망한 사람 명의의 거래"를 데이터로 어떻게 막나</h2>
+  <p>사망 사실이 접수되면 그 사람 명의의 계좌에서 더 이상 거래가 일어나선 안 되지만, 장례비 같은 <b>예외 인출</b>은 허용해야 합니다. 또 "언제부터 차단인지", "누가 왜 풀었는지"가 나중에 <b>감사</b>로 추적돼야 합니다.</p>
+  <p>이걸 애플리케이션 코드가 아니라 <b>데이터베이스 수준에서 보장</b>하는 게 목표였습니다. 은행 시스템의 <b>계정계·대외계·채널계·정보계</b> 관점으로 나눠, 잘못된 데이터가 애초에 저장되지 못하게 제약으로 막고, 모든 상태 변화를 이력으로 남기도록 설계했습니다.</p>
+</div></section>
+
+<section id="role"><div class="wrap">
+  <div class="sec-eyebrow">02 · My Role</div>
+  <h2 class="sec-title">내 역할 — 설계·구현·검증·문서 전담</h2>
+  <p>2인 팀에서 팀원은 법령 조사·정리를 맡았고, 저는 데이터 모델링 전반과 구현·검증·산출물을 전담했습니다. (저장소 커밋도 전부 제 계정)</p>
+  <ul class="role-list">
+    <li><b>데이터 모델링</b> — 개념·논리 ERD, 30 테이블·321 컬럼</li>
+    <li><b>무결성 설계</b> — FK 68·CHECK 42·UNIQUE 17, 이력(SCD Type 2)</li>
+    <li><b>검증 설계</b> — 14 업무 시나리오 + 제약 테스트(정상/실패 경로)</li>
+    <li><b>Java 구현</b> — 순수 JDBC로 차단 판정 애플리케이션</li>
+    <li><b>동시성 실습</b> — 데드락·갱신분실 재현과 해결</li>
+    <li><b>산출물</b> — 데이터 사전, 발표 자료, 시뮬레이터, 프로젝트 허브</li>
+  </ul>
+</div></section>
+
+<section id="erd"><div class="wrap">
+  <div class="sec-eyebrow">03 · Data Model</div>
+  <h2 class="sec-title">데이터 모델 — 무결성과 이력을 DB에 새기다</h2>
+  <p>고객·계좌·거래원장·사망차단·차단규칙·자동이체를 중심으로, 상태가 바뀌는 엔티티마다 <b>이력 테이블</b>(SCD Type 2)을 두어 "그때 그 값"을 보존합니다. 현재행은 UNIQUE로 유일성을 보장합니다.</p>
+  <figure><img src="dab-erd-core.png" alt="사망자 차단 DB 핵심 ERD — 고객·계좌·거래원장·사망차단·차단규칙·자동이체와 상태 이력 테이블" />
+    <figcaption>핵심 ERD (전체 30테이블 중 핵심 영역) · 전체는 프로젝트 허브의 ERD 탐색기 참고</figcaption></figure>
+  <div class="split">
+    <div class="row"><div class="k">정규화</div><div class="v">3NF 기준 설계. 반정규화 3건은 근거와 대가를 문서화</div></div>
+    <div class="row"><div class="k">참조 무결성</div><div class="v">FOREIGN KEY 68개. FK를 걸지 않은 논리 참조 8개는 각각 사유 명시</div></div>
+    <div class="row"><div class="k">도메인 무결성</div><div class="v">CHECK 42개. 공통코드 참조는 복합 FK로 강제</div></div>
+    <div class="row"><div class="k">이력 관리</div><div class="v">SCD Type 2. 현재행 유일성을 UNIQUE로 보장, 유효구간 연속성 검증</div></div>
+  </div>
+</div></section>
+
+<section id="decisions"><div class="wrap">
+  <div class="sec-eyebrow">04 · Design Decisions</div>
+  <h2 class="sec-title">핵심 설계 결정</h2>
+  <div class="cards">
+    <div class="dcard">
+      <h4>잘못된 데이터는 "저장 자체를 거부"</h4>
+      <p class="why">차단 로직을 코드에만 두지 않고, CHECK·FK·UNIQUE로 DB가 직접 거르게 했습니다. 예: 조회 실패인데 결과 0건, 서로 다른 지출 원천 혼합, 잘못된 상품–약정 연결 등은 INSERT 단계에서 거부됩니다.</p>
+    </div>
+    <div class="dcard">
+      <h4>모든 상태 변화를 이력으로 (SCD Type 2)</h4>
+      <p class="why">고객·계좌·사망차단 상태를 덮어쓰지 않고 유효구간(<code>valid_from</code>/<code>valid_to</code>)으로 보존. "언제부터 차단, 누가 왜 해제"가 감사로 추적되고, 현재행은 UNIQUE로 단 하나만 존재합니다.</p>
+    </div>
+    <div class="dcard">
+      <h4>공통코드를 복합 FK로 강제</h4>
+      <p class="why">상태·사유 코드가 아무 값이나 들어가지 못하도록 공통코드 테이블을 복합 FK로 참조. 코드 체계의 무결성을 애플리케이션이 아니라 DB가 보장합니다.</p>
+    </div>
+    <div class="dcard">
+      <h4>FK를 "안 건" 것도 근거를 남김</h4>
+      <p class="why">성능·순환참조 등으로 FK를 걸지 않은 논리 참조 8건은 각각 사유를 문서화했습니다. 무결성을 포기한 지점을 숨기지 않고 드러내는 게 더 안전하다고 판단했습니다.</p>
+    </div>
+  </div>
+</section>
+
+<section id="concurrency"><div class="wrap">
+  <div class="sec-eyebrow">05 · Concurrency Lab</div>
+  <h2 class="sec-title">동시성 실습 — 같은 계좌에 두 거래가 동시에 들어오면</h2>
+  <div class="lab">
+    <h4>FK가 부르는 데드락, 그리고 CHECK가 막는 갱신 분실</h4>
+    <div class="tech">MySQL 8.0.46 · InnoDB · S/X 락 · 3-터미널(A·B·OBS) 재현</div>
+    <p>거래원장에 FK가 있으면, 기록 단계에서 MySQL이 계좌 행에 <b>S 락</b>을 자동으로 겁니다. 두 세션이 같은 계좌에 동시에 입금하면 서로의 S 락 때문에 X 락을 못 얻어 <b>데드락</b>이 납니다.</p>
+    <div class="codeblock"><span class="c"># 데드락이 생기는 순서</span>
+A: ① 원장 기록 → 계좌에 S 락
+B: ① 원장 기록 → 계좌에 S 락      <span class="c">(S끼리는 공존)</span>
+A: ② 잔액 변경 → X 락 필요 → B의 S 때문에 대기
+B: ② 잔액 변경 → X 락 필요 → A의 S 때문에 대기  <span class="c">→ 데드락 (ERROR 1213)</span></div>
+    <p>이걸 5개 시나리오로 재현하고 각각의 해결을 확인했습니다.</p>
+    <div class="labgrid">
+      <div class="labrow"><b>01 데드락 발생</b><br>B가 ERROR 1213으로 취소</div>
+      <div class="labrow"><b>02 데드락 해결</b><br>두 입금이 차례로 처리</div>
+      <div class="labrow"><b>03 갱신 분실</b><br>70만원이 사라짐 → CHECK가 차단</div>
+      <div class="labrow"><b>04 출금 해결</b><br>한 명 승인·한 명 거절</div>
+      <div class="labrow"><b>05 잠겨도 조회는</b><br>일반 SELECT는 대기하지 않음</div>
+    </div>
+    <p class="metric-note" style="margin-top:12px">※ 운영 장애가 아니라, DB 동시성 원리를 <b>학습·재현</b>한 실습입니다. 보고서는 프로젝트 허브의 "락 랩 보고서"에 정리했습니다.</p>
+  </div>
+</div></section>
+
+<section id="verification"><div class="wrap">
+  <div class="sec-eyebrow">06 · Verification</div>
+  <h2 class="sec-title">검증 — 설계가 의도대로 동작하는가</h2>
+  <p>정상 경로뿐 아니라 <b>실패해야 하는 경로</b>를 함께 설계해, 잘못된 데이터가 거부되는지까지 MySQL에서 실행 확인했습니다.</p>
+  <div class="result">
+    <div><b>14/14</b><span>업무 시나리오</span></div>
+    <div><b>11거부+1통과</b><span>제약조건 테스트</span></div>
+    <div><b>5/5</b><span>잔액–원장 대사</span></div>
+    <div><b>1건</b><span>이력 현재행/고객</span></div>
+    <div><b>연속</b><span>유효구간 단절·중복 없음</span></div>
+  </div>
+  <p style="margin-top:14px">Java 애플리케이션은 Spring/JPA 없이 <b>순수 JDBC + 객체지향</b>으로 작성해, 편의 도구가 숨기는 <b>트랜잭션 경계·락·타입 변환</b>을 직접 다뤘습니다. 차단 판정은 <code style="font-family:var(--mono)">BlockDecisionService</code>가 담당합니다.</p>
+</div></section>
+
+<div class="wrap"><div class="honesty">
+  <h3>이 케이스에서 지킨 "사실만 쓴다" 원칙</h3>
+  <ul>
+    <li><b>학습 프로젝트임을 명확히</b> — 실제 금융기관 시스템이 아니라, 공개 제도에서 요구사항을 추출해 재구성한 교과목 프로젝트입니다.</li>
+    <li><b>역할을 구분</b> — DB 설계·구현·검증·문서는 제 작업(저장소 커밋 전부 본인 계정), 팀원은 법령 조사·정리를 담당했습니다.</li>
+    <li><b>동시성은 재현·학습</b> — 운영 장애 대응이 아니라 데드락·갱신분실 원리를 직접 재현한 실습입니다.</li>
+    <li><b>한계를 명시</b> — 수치·검증은 MySQL 8.0.46 단일 환경 기준입니다.</li>
+  </ul>
+</div></div>
+
+</main>
+
+<footer><div class="wrap">
+  <p>이채원 · 사망자 명의 금융거래 차단 DB · 데이터베이스 교과목(2인 팀)</p>
+  <p><a href="index.html">← 포트폴리오로 돌아가기</a> &nbsp;·&nbsp; <a href="https://github.com/Doo-Lee01/deceased-account-block-db" target="_blank" rel="noopener">GitHub ↗</a> &nbsp;·&nbsp; <a href="https://doo-lee01.github.io/deceased-account-block-db/" target="_blank" rel="noopener">프로젝트 허브 ↗</a></p>
+</div></footer>
+
+</body>
+</html>
