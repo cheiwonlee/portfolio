@@ -272,6 +272,34 @@ footer a{font-family:var(--mono)}
   <div class="caveat">CI 최적화의 시간 단축률과 상시 체험 가입(5종 페르소나·358일·1,790 시나리오)의 DEV 상시 활성화는 <b>별도 검증 전</b>이라, 개선율을 수치로 단정하지 않습니다.</div>
 </div></section>
 
+<section id="collaboration"><div class="wrap">
+  <div class="sec-eyebrow">07 · Collaboration</div>
+  <h2 class="sec-title">협업 — 비전공 팀을 막힘없이 굴러가게</h2>
+  <p>5인 팀에서 백엔드는 저 혼자였고, 프론트를 맡은 팀원들은 비전공자였습니다. 그래서 "백엔드를 잘 만드는 것"만큼 <b>팀 전체가 하나의 서비스로 통합되도록 개발 기준을 세우고, 비전공 팀원을 막히지 않게 끌고 가는 것</b>이 제 몫이었습니다.</p>
+  <blockquote style="margin:16px 0;padding:14px 18px;border-left:4px solid var(--accent);background:var(--accent-soft);border-radius:8px;font-size:14px;color:#2a3346">
+    "다들 머지 충돌이 난다고 해서, 프론트 저장소의 develop·작업 브랜치·PR별 변경과 커밋 관계를 직접 확인해 봤어요. 단순히 Git 충돌만 풀면 되는 것도 있지만, 각자 구현한 기능을 연결하는 과정에서 맞춰야 할 부분이 있어서 정리했습니다."
+    <span style="display:block;margin-top:8px;font-family:var(--mono);font-size:12px;color:var(--faint)">— 팀 채널 공지 중 (2026-12)</span>
+  </blockquote>
+  <div class="cards">
+    <div class="dcard">
+      <h4>개발 기준을 세움</h4>
+      <p class="why">develop 브랜치 기준 개발 체계, API 명세·ERD·프론트 연동 가이드 문서화, GitHub Issues 단위 작업 분리. 공통 <code>AGENTS.md</code>·Issue/PR 템플릿과, 금융 프로젝트에 맞춘 CodeRabbit 리뷰 지침 18개를 직접 구축했습니다.</p>
+    </div>
+    <div class="dcard">
+      <h4>Git 충돌을 가이드로 풀어줌</h4>
+      <p class="why">비전공 팀원들이 머지 충돌로 막히자, 브랜치·PR·커밋 관계를 직접 분석해 "작업 시작 전에 이렇게 맞추자"는 가이드를 작성해 공유했습니다.</p>
+    </div>
+    <div class="dcard">
+      <h4>"연동할 API vs Mock" 안내</h4>
+      <p class="why">백엔드 공통 기반을 develop에 머지한 뒤, 프론트가 실제로 연동할 API와 Mock으로 먼저 개발할 API를 구분해 안내했습니다. 덕분에 팀원이 백엔드 완성을 기다리지 않고 화면을 개발할 수 있었습니다.</p>
+    </div>
+    <div class="dcard">
+      <h4>병목 대신 떠안기 · 전공자와 조율</h4>
+      <p class="why">일부 팀원 몫의 금융 API 조사·DB 설계는 직접 처리해 팀 진행을 막지 않았고, 인프라를 맡은 전공자 팀원과는 Docker 빌드 인자·Jenkins·실시간 갱신(SSE) 배포를 조율했습니다.</p>
+    </div>
+  </div>
+</div></section>
+
 <div class="wrap"><div class="honesty">
   <h3>이 케이스에서 지킨 "사실만 쓴다" 원칙</h3>
   <ul>
