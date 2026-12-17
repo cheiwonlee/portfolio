@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>WON-pick 거래 서버 — 백엔드 상세 케이스 · 이채원</title>
+<meta name="description" content="아카데미 중고거래 플랫폼 WON-pick의 거래(Trade) 서버 — 상태머신, 멱등 키, 분산 서버 연동 백엔드 케이스." />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700;800&family=Noto+Sans+KR:wght@400;500;700;800&display=swap" rel="stylesheet" />
+<style>
+:root{
+  --paper:#f4f6fa; --surface:#ffffff; --ink:#0f1420; --ink-2:#2a3346; --muted:#5c6472; --faint:#8a92a3;
+  --accent:#315c9e; --accent-deep:#23477e; --accent-soft:#eaf0fa; --line:#e1e5e9; --line-2:#ccd4de;
+  --ok:#1f8f5f; --ok-soft:#e7f6ee; --warn:#9a6a00; --warn-soft:#fdf3dc;
+  --mono:"Sora",system-ui,sans-serif; --kr:"Noto Sans KR",system-ui,sans-serif; --radius:14px;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--paper);color:var(--ink-2);font-family:var(--kr);line-height:1.72;font-size:15.5px;-webkit-font-smoothing:antialiased;
+  background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px);
+  background-size:30px 30px;background-position:center -1px;}
+.wrap{max-width:940px;margin:0 auto;padding:0 22px}
+a{color:var(--accent);text-decoration:none} a:hover{text-decoration:underline}
+h1,h2,h3,h4{font-family:var(--kr);color:var(--ink);letter-spacing:-.01em;margin:0}
+.topbar{position:sticky;top:0;z-index:20;background:rgba(244,246,250,.86);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.topbar .wrap{display:flex;align-items:center;justify-content:space-between;height:54px}
+.topbar a.back{font-family:var(--mono);font-weight:600;font-size:13.5px;color:var(--ink)}
+.topbar .crumb{font-family:var(--mono);font-size:12px;color:var(--faint)}
+.hero{padding:52px 0 30px}
+.eyebrow{font-family:var(--mono);font-size:12.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--accent-deep)}
+.hero h1{font-size:33px;font-weight:800;line-height:1.22;margin:12px 0 10px}
+.hero .lead{font-size:16px;color:var(--ink-2);max-width:68ch}
+.badges{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0 14px}
+.badge{font-family:var(--mono);font-size:12px;font-weight:700;padding:5px 11px;border-radius:999px;background:var(--accent-soft);color:var(--accent-deep);border:1px solid #d5e0ef}
+.hlinks{display:flex;flex-wrap:wrap;gap:10px;margin-top:8px}
+.hlinks a{font-family:var(--mono);font-size:13px;font-weight:600;padding:8px 14px;border:1px solid var(--line-2);border-radius:10px;background:var(--surface);color:var(--ink)}
+.hlinks a.primary{background:var(--accent);color:#fff;border-color:var(--accent)}
+.metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:26px 0 8px}
+.metric{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:16px 12px;text-align:center}
+.metric b{display:block;font-family:var(--mono);font-size:22px;font-weight:800;color:var(--ink);line-height:1}
+.metric span{display:block;margin-top:6px;font-size:11.5px;color:var(--muted);line-height:1.35}
+.metric-note{font-size:12px;color:var(--faint);margin-top:8px}
+section{padding:30px 0;border-top:1px solid var(--line)}
+.sec-eyebrow{font-family:var(--mono);font-size:12px;font-weight:700;letter-spacing:.05em;color:var(--accent);text-transform:uppercase}
+.sec-title{font-size:23px;font-weight:800;margin:6px 0 14px}
+p{margin:0 0 12px}
+.role-list{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:1fr 1fr;gap:10px 22px}
+.role-list li{position:relative;padding-left:20px;font-size:14.5px}
+.role-list li::before{content:"→";position:absolute;left:0;color:var(--accent);font-family:var(--mono)}
+.role-list li b{color:var(--ink)}
+figure{margin:16px 0 8px;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:18px;overflow:auto}
+figure svg{display:block;width:100%;height:auto;min-width:560px}
+figcaption{font-size:12.5px;color:var(--muted);margin-top:10px;font-family:var(--mono)}
+.cards{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:14px 0}
+.dcard{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:18px}
+.dcard h4{font-size:15.5px;font-weight:800;margin-bottom:6px}
+.dcard .why{font-size:13.5px;color:var(--ink-2)}
+.dcard code{font-family:var(--mono);background:#eef1f6;padding:1px 6px;border-radius:5px;font-size:12.5px}
+.split{background:var(--surface);border:1px solid var(--line);border-radius:12px;overflow:hidden;margin:14px 0}
+.split .row{display:grid;grid-template-columns:200px 1fr;border-top:1px solid var(--line)}
+.split .row:first-child{border-top:0}
+.split .k{background:#f7f9fc;padding:12px 14px;font-weight:700;color:var(--ink);font-size:13.5px;border-right:1px solid var(--line);font-family:var(--mono)}
+.split .v{padding:12px 14px;font-size:14px}
+.honesty{background:#0f1420;color:#dfe5f0;border-radius:14px;padding:22px 24px;margin:18px 0}
+.honesty h3{color:#fff;font-size:16px;margin-bottom:10px}
+.honesty ul{margin:0;padding-left:18px}
+.honesty li{margin:6px 0;font-size:14px;color:#c2cbdb}
+.honesty b{color:#fff}
+footer{padding:34px 0 60px;border-top:1px solid var(--line);color:var(--muted);font-size:13px}
+footer a{font-family:var(--mono)}
+@media (max-width:760px){.metrics{grid-template-columns:repeat(2,1fr)}.role-list,.cards{grid-template-columns:1fr}.hero h1{font-size:26px}.split .row{grid-template-columns:130px 1fr}}
+</style>
+</head>
+<body>
+
+<div class="topbar"><div class="wrap">
+  <a class="back" href="index.html">← 포트폴리오</a>
+  <span class="crumb">CASE STUDY · WON-pick · Trade 서버</span>
+</div></div>
+
+<header class="hero"><div class="wrap">
+  <div class="eyebrow">Backend · 분산 거래 서버</div>
+  <h1>WON-pick<br />— 거래(Trade) 서버</h1>
+  <p class="lead">아카데미 수강생(A·B반 약 70명)을 대상으로 만든 중고거래 플랫폼. Market·Chat·Trade·Payment 서버가 PC별로 흩어진 분산 구조에서, 저는 <b>거래(Trade) 서버</b>를 맡아 거래의 상태 전이와 서버 간 연동을 구현했습니다.</p>
+  <div class="badges">
+    <span class="badge">아카데미 팀 실습 · 분산 마이크로서비스</span>
+    <span class="badge">Trade 서버 담당</span>
+    <span class="badge">Spring Boot · MySQL · Docker</span>
+  </div>
+  <div class="hlinks">
+    <a class="primary" href="https://github.com/won-pick/trade-service" target="_blank" rel="noopener">Trade 서버 GitHub ↗</a>
+    <a href="https://github.com/won-pick/won-pick-web" target="_blank" rel="noopener">프론트 GitHub ↗</a>
+  </div>
+
+  <div class="metrics">
+    <div class="metric"><b>5-상태</b><span>거래 상태머신</span></div>
+    <div class="metric"><b>7</b><span>거래 API</span></div>
+    <div class="metric"><b>3</b><span>서버 연동<br>(Market·Chat·Payment)</span></div>
+    <div class="metric"><b>멱등 키</b><span>거래번호 기반 중복 방지</span></div>
+  </div>
+  <p class="metric-note">※ 2026-10 아카데미 팀 실습. 외부 카카오페이 API는 쓰지 않고 Payment 서버의 <b>가상 잔액 결제(모의)</b>를 사용합니다.</p>
+</div></header>
+
+<main>
+
+<section id="problem"><div class="wrap">
+  <div class="sec-eyebrow">01 · Problem</div>
+  <h2 class="sec-title">문제 — 흩어진 서버에서 "틀린 거래"를 막기</h2>
+  <p>서버가 팀원 PC별로 분산돼 있고(Market·Chat·Payment), 거래는 그 사이를 오갑니다. 이 구조에서 두 가지가 쉽게 깨집니다. ① 이미 결제된 거래에 다시 "결제" 버튼을 누르는 것처럼 <b>상태에 맞지 않는 액션</b>, ② 네트워크 재시도로 <b>같은 거래가 두 번 처리</b>되는 것.</p>
+  <p>Trade 서버의 역할은 이 거래의 <b>상태와 순서를 책임지는 중심</b>이 되어, 어떤 서버·화면에서 들어와도 거래가 틀린 길로 가지 않게 하는 것이었습니다.</p>
+</div></section>
+
+<section id="role"><div class="wrap">
+  <div class="sec-eyebrow">02 · My Role</div>
+  <h2 class="sec-title">내 역할 — Trade 서버 구현</h2>
+  <ul class="role-list">
+    <li><b>거래 상태머신</b> — 5개 상태와 전이 규칙 설계·구현</li>
+    <li><b>거래 생성</b> — 채팅에서 판매자의 "송금 요청" → 거래 생성 흐름</li>
+    <li><b>서버 간 연동</b> — Market·Chat·Payment 클라이언트 연동 수정</li>
+    <li><b>결제·환불</b> — Payment 잔액 결제 연동, 확정 전 취소 시 환불</li>
+    <li><b>멱등 처리</b> — 거래번호 기반 멱등 키로 중복 요청 방지</li>
+    <li><b>HATEOAS 링크</b> — 상태·역할별 실행 가능한 액션만 노출</li>
+  </ul>
+  <p class="metric-note" style="margin-top:16px">정직하게: 단위 테스트·JaCoCo 커버리지 리포트와 분산 API 계약 정렬·retry는 팀원이, Docker 설정은 또 다른 팀원이 작성했습니다. 이 페이지는 제가 구현한 부분만 다룹니다.</p>
+</div></section>
+
+<section id="statemachine"><div class="wrap">
+  <div class="sec-eyebrow">03 · State Machine</div>
+  <h2 class="sec-title">거래 상태머신 — 틀린 버튼을 원천 차단</h2>
+  <p>거래가 가질 수 있는 상태와 전이를 코드로 못박고, <b>화면에 보이는 버튼(HATEOAS 링크)도 이 상태머신이 결정</b>하게 했습니다. 그래서 "버튼은 보이는데 누르면 409" 같은 불일치가 생기지 않습니다. 각 전이는 요청자의 역할(판매자/구매자)까지 확인합니다.</p>
+  <figure aria-label="WON-pick 거래 상태 전이 다이어그램">
+    <svg viewBox="0 0 900 300" xmlns="http://www.w3.org/2000/svg" font-family="Sora, sans-serif">
+      <defs>
+        <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+          <path d="M0 0 L10 5 L0 10 z" fill="#315c9e"/>
+        </marker>
+      </defs>
+      <!-- state boxes -->
+      <g font-size="14" font-weight="700" text-anchor="middle">
+        <rect x="20" y="40" width="170" height="52" rx="10" fill="#eaf0fa" stroke="#9bb3d6"/>
+        <text x="105" y="71" fill="#23477e">REQUESTED</text>
+        <rect x="245" y="40" width="200" height="52" rx="10" fill="#eaf0fa" stroke="#9bb3d6"/>
+        <text x="345" y="71" fill="#23477e">PAYMENT_REQUESTED</text>
+        <rect x="500" y="40" width="120" height="52" rx="10" fill="#eaf0fa" stroke="#9bb3d6"/>
+        <text x="560" y="71" fill="#23477e">PAID</text>
+        <rect x="675" y="40" width="160" height="52" rx="10" fill="#e7f6ee" stroke="#8fd3b2"/>
+        <text x="755" y="71" fill="#1f8f5f">COMPLETED</text>
+        <rect x="360" y="215" width="170" height="52" rx="10" fill="#f3eef6" stroke="#c9b6d6"/>
+        <text x="445" y="246" fill="#6b4e8a">CANCELED</text>
+      </g>
+      <!-- forward arrows -->
+      <g stroke="#315c9e" stroke-width="2" fill="none">
+        <line x1="190" y1="66" x2="238" y2="66" marker-end="url(#arrow)"/>
+        <line x1="445" y1="66" x2="493" y2="66" marker-end="url(#arrow)"/>
+        <line x1="620" y1="66" x2="668" y2="66" marker-end="url(#arrow)"/>
+        <!-- to canceled -->
+        <path d="M105 92 L105 241 L353 241" marker-end="url(#arrow)" stroke-dasharray="5 4"/>
+        <path d="M345 92 L345 215" marker-end="url(#arrow)" stroke-dasharray="5 4"/>
+        <path d="M560 92 L560 241 L537 241" marker-end="url(#arrow)" stroke-dasharray="5 4"/>
+      </g>
+      <!-- transition labels -->
+      <g font-size="12" font-weight="600" fill="#5c6472" text-anchor="middle">
+        <text x="214" y="34">request-payment</text>
+        <text x="214" y="48" font-size="10.5" fill="#8a92a3">판매자</text>
+        <text x="469" y="34">pay</text>
+        <text x="469" y="48" font-size="10.5" fill="#8a92a3">구매자</text>
+        <text x="644" y="34">complete</text>
+        <text x="644" y="48" font-size="10.5" fill="#8a92a3">구매자</text>
+        <text x="210" y="200" fill="#6b4e8a">cancel · 환불</text>
+        <text x="210" y="214" font-size="10.5" fill="#8a92a3">구매 확정 전까지 당사자</text>
+      </g>
+    </svg>
+    <figcaption>거래 상태 전이 (trade-service · domain/TradeStatus.java 기준)</figcaption>
+  </figure>
+</div></section>
+
+<section id="decisions"><div class="wrap">
+  <div class="sec-eyebrow">04 · Technical Decisions</div>
+  <h2 class="sec-title">핵심 설계 결정</h2>
+  <div class="cards">
+    <div class="dcard">
+      <h4>상태머신이 버튼(HATEOAS)을 결정</h4>
+      <p class="why">응답의 <code>_links</code>에 <b>지금 이 상태·역할에서 실행 가능한 액션만</b> 담아 내려줍니다. 프론트는 내려온 링크만 표시하므로, 화면과 서버 규칙이 어긋나 "눌렀더니 409"가 나는 일을 구조적으로 막았습니다.</p>
+    </div>
+    <div class="dcard">
+      <h4>거래번호 기반 멱등 키</h4>
+      <p class="why">같은 거래 요청이 재시도로 두 번 와도 기존 거래/결과를 반환하도록 멱등 키를 저장. 상태 전이 메서드도 <code>이미 PAID면 그대로 반환</code>처럼 재요청에 안전하게 설계해 중복 결제를 예방했습니다.</p>
+    </div>
+    <div class="dcard">
+      <h4>Market 조회를 "권위 있는 값"으로</h4>
+      <p class="why">금액·판매자·판매 상태는 요청 본문을 믿지 않고 <code>MarketClient</code>로 조회한 값으로 결정하고, 판매중(<code>ON_SALE</code>)이 아니면 거래를 막았습니다. 클라이언트가 가격을 위조할 수 없습니다.</p>
+    </div>
+    <div class="dcard">
+      <h4>변경 요청 직렬화</h4>
+      <p class="why">현재 배포는 Trade 한 인스턴스이므로, 상태를 바꾸는 요청을 <code>synchronized</code>로 직렬화해 동시성 문제를 단순하고 안전하게 처리했습니다. (수평 확장은 범위 밖으로 명시)</p>
+    </div>
+  </div>
+</div></section>
+
+<section id="integration"><div class="wrap">
+  <div class="sec-eyebrow">05 · Distributed Integration</div>
+  <h2 class="sec-title">분산 서버 연동</h2>
+  <p>거래의 각 단계는 다른 서버의 상태도 함께 바꿉니다. Trade 서버가 그 호출의 순서와 책임을 쥐고 있습니다.</p>
+  <div class="split">
+    <div class="row"><div class="k">request-payment</div><div class="v"><code>market.reserve()</code> — 상품을 예약 상태로</div></div>
+    <div class="row"><div class="k">pay</div><div class="v">Payment 서버의 가상 잔액으로 모의 결제 → <code>PAID</code></div></div>
+    <div class="row"><div class="k">complete</div><div class="v"><code>market.markSold()</code> — 상품을 판매완료로, 거래 <code>COMPLETED</code></div></div>
+    <div class="row"><div class="k">cancel</div><div class="v">결제 완료 건은 Payment 환불 후 Market 예약 해제 → <code>CANCELED</code></div></div>
+  </div>
+  <p>서버가 모두 떠 있지 않아도 개발할 수 있도록 <b>stub 프로필과 로컬 HTTP 계약 테스트</b>를 두어, 다른 팀원의 서버 없이도 연동 규격을 검증할 수 있게 했습니다.</p>
+</div></section>
+
+<div class="wrap"><div class="honesty">
+  <h3>이 케이스에서 지킨 "사실만 쓴다" 원칙</h3>
+  <ul>
+    <li><b>규모를 있는 그대로</b> — 아카데미 초기 팀 실습이며, 페이데이 같은 대형 프로젝트가 아닙니다.</li>
+    <li><b>역할을 구분</b> — Trade 서버의 거래 로직·상태머신·연동·멱등은 제 작업이고, 단위 테스트·커버리지·분산 계약 retry·Docker는 팀원이 작성했습니다.</li>
+    <li><b>모의임을 명확히</b> — 외부 결제 API를 쓰지 않고 Payment 서버의 가상 잔액으로 모의 결제합니다.</li>
+    <li><b>한계를 명시</b> — 단일 인스턴스 직렬화 구조로, 수평 확장·대규모 동시성은 범위 밖입니다.</li>
+  </ul>
+</div></div>
+
+</main>
+
+<footer><div class="wrap">
+  <p>이채원 · WON-pick 거래(Trade) 서버 · 2026 아카데미 팀 실습</p>
+  <p><a href="index.html">← 포트폴리오로 돌아가기</a> &nbsp;·&nbsp; <a href="https://github.com/won-pick/trade-service" target="_blank" rel="noopener">Trade 서버 GitHub ↗</a></p>
+</div></footer>
+
+</body>
+</html>
