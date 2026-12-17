@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>우리WON 페이데이 — 백엔드 상세 케이스 · 이채원</title>
+<meta name="description" content="월급 배분 AI 서비스 '우리WON 페이데이' 백엔드 전담 상세 케이스 — 아키텍처, 기술 의사결정, 트러블슈팅, 검증." />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700;800&family=Noto+Sans+KR:wght@400;500;700;800&display=swap" rel="stylesheet" />
+<style>
+:root{
+  --paper:#f4f6fa; --surface:#ffffff; --ink:#0f1420; --ink-2:#2a3346; --muted:#5c6472; --faint:#8a92a3;
+  --accent:#315c9e; --accent-deep:#23477e; --accent-soft:#eaf0fa; --line:#e1e5e9; --line-2:#ccd4de;
+  --ok:#1f8f5f; --ok-soft:#e7f6ee; --warn:#9a6a00; --warn-soft:#fdf3dc;
+  --mono:"Sora",system-ui,sans-serif; --kr:"Noto Sans KR",system-ui,sans-serif;
+  --radius:14px;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--paper);color:var(--ink-2);font-family:var(--kr);line-height:1.72;font-size:15.5px;-webkit-font-smoothing:antialiased;
+  background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px);
+  background-size:30px 30px;background-position:center -1px;}
+.wrap{max-width:940px;margin:0 auto;padding:0 22px}
+a{color:var(--accent);text-decoration:none}
+a:hover{text-decoration:underline}
+h1,h2,h3,h4{font-family:var(--kr);color:var(--ink);letter-spacing:-.01em;margin:0}
+.mono{font-family:var(--mono);font-variant-numeric:tabular-nums}
+
+/* top bar */
+.topbar{position:sticky;top:0;z-index:20;background:rgba(244,246,250,.86);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.topbar .wrap{display:flex;align-items:center;justify-content:space-between;height:54px}
+.topbar a.back{font-family:var(--mono);font-weight:600;font-size:13.5px;color:var(--ink)}
+.topbar .crumb{font-family:var(--mono);font-size:12px;color:var(--faint)}
+
+/* hero */
+.hero{padding:52px 0 30px}
+.eyebrow{font-family:var(--mono);font-size:12.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--accent-deep)}
+.hero h1{font-size:33px;font-weight:800;line-height:1.22;margin:12px 0 10px}
+.hero .lead{font-size:16px;color:var(--ink-2);max-width:68ch}
+.badges{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0 14px}
+.badge{font-family:var(--mono);font-size:12px;font-weight:700;padding:5px 11px;border-radius:999px;background:var(--accent-soft);color:var(--accent-deep);border:1px solid #d5e0ff}
+.badge.award{background:#fff6e6;color:#8a5a00;border-color:#f2d89a}
+.hlinks{display:flex;flex-wrap:wrap;gap:10px;margin-top:8px}
+.hlinks a{font-family:var(--mono);font-size:13px;font-weight:600;padding:8px 14px;border:1px solid var(--line-2);border-radius:10px;background:var(--surface);color:var(--ink)}
+.hlinks a.primary{background:var(--accent);color:#fff;border-color:var(--accent)}
+
+/* metrics */
+.metrics{display:grid;grid-template-columns:repeat(6,1fr);gap:12px;margin:26px 0 8px}
+.metric{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px 12px;text-align:center}
+.metric b{display:block;font-family:var(--mono);font-size:22px;font-weight:800;color:var(--ink);line-height:1}
+.metric span{display:block;margin-top:6px;font-size:11px;color:var(--muted);line-height:1.35}
+.metric-note{font-size:12px;color:var(--faint);margin-top:8px}
+
+/* sections */
+section{padding:30px 0;border-top:1px solid var(--line)}
+.sec-eyebrow{font-family:var(--mono);font-size:12px;font-weight:700;letter-spacing:.05em;color:var(--accent);text-transform:uppercase}
+.sec-title{font-size:23px;font-weight:800;margin:6px 0 14px}
+p{margin:0 0 12px}
+.role-list{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:1fr 1fr;gap:10px 22px}
+.role-list li{position:relative;padding-left:20px;font-size:14.5px}
+.role-list li::before{content:"→";position:absolute;left:0;color:var(--accent);font-family:var(--mono)}
+.role-list li b{color:var(--ink)}
+
+figure{margin:16px 0 8px;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px;overflow:auto}
+figure img{display:block;width:100%;height:auto}
+figure.erd img{min-width:820px}
+figcaption{font-size:12.5px;color:var(--muted);margin-top:10px;font-family:var(--mono)}
+
+.split{background:var(--surface);border:1px solid var(--line);border-radius:12px;overflow:hidden;margin:14px 0}
+.split .row{display:grid;grid-template-columns:150px 1fr;border-top:1px solid var(--line)}
+.split .row:first-child{border-top:0}
+.split .k{background:#f7f9fc;padding:12px 14px;font-weight:700;color:var(--ink);font-size:14px;border-right:1px solid var(--line)}
+.split .v{padding:12px 14px;font-size:14px}
+
+.cards{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:14px 0}
+.dcard{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:18px}
+.dcard h4{font-size:15.5px;font-weight:800;margin-bottom:6px}
+.dcard .why{font-size:13.5px;color:var(--ink-2)}
+.dcard code{font-family:var(--mono);background:#eef1f6;padding:1px 6px;border-radius:5px;font-size:12.5px}
+
+/* troubleshooting */
+.ts{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:22px;margin:16px 0}
+.ts .ts-top{display:flex;align-items:center;gap:10px;margin-bottom:4px}
+.ts .num{font-family:var(--mono);font-weight:800;font-size:13px;color:#fff;background:var(--accent);border-radius:8px;padding:3px 9px}
+.ts h4{font-size:17px;font-weight:800}
+.ts .tech{font-family:var(--mono);font-size:12px;color:var(--muted);margin:2px 0 14px}
+.ts .step{margin:10px 0}
+.ts .step .lb{font-family:var(--mono);font-size:11.5px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--accent-deep)}
+.ts .step p{margin:3px 0 0;font-size:14px}
+.ts .result{display:flex;flex-wrap:wrap;gap:16px;margin:14px 0 6px;padding:14px;background:var(--ok-soft);border:1px solid #cfe9db;border-radius:10px}
+.ts .result div{text-align:center}
+.ts .result b{display:block;font-family:var(--mono);font-size:19px;font-weight:800;color:var(--ok);line-height:1}
+.ts .result span{display:block;font-size:11px;color:#2a6b4e;margin-top:4px}
+.caveat{background:var(--warn-soft);border:1px solid #f0dca6;border-radius:10px;padding:11px 14px;font-size:13px;color:#6b4e12;margin:10px 0}
+.caveat b{color:#8a5a00}
+.ev{font-family:var(--mono);font-size:12px;color:var(--muted);margin-top:10px}
+.ev a{margin-right:4px}
+
+.honesty{background:#0f1420;color:#dfe5f0;border-radius:14px;padding:22px 24px;margin:18px 0}
+.honesty h3{color:#fff;font-size:16px;margin-bottom:10px}
+.honesty ul{margin:0;padding-left:18px}
+.honesty li{margin:6px 0;font-size:14px;color:#c2cbdb}
+.honesty b{color:#fff}
+
+footer{padding:34px 0 60px;border-top:1px solid var(--line);color:var(--muted);font-size:13px}
+footer a{font-family:var(--mono)}
+
+@media (max-width:760px){
+  .metrics{grid-template-columns:repeat(3,1fr)}
+  .role-list,.cards{grid-template-columns:1fr}
+  .hero h1{font-size:26px}
+  .split .row{grid-template-columns:110px 1fr}
+}
+</style>
+</head>
+<body>
+
+<div class="topbar"><div class="wrap">
+  <a class="back" href="index.html">← 포트폴리오</a>
+  <span class="crumb">CASE STUDY · 우리WON 페이데이 · Backend</span>
+</div></div>
+
+<header class="hero"><div class="wrap">
+  <div class="eyebrow">Finance · AI · Backend 전담</div>
+  <h1>우리WON 페이데이<br />— 월급 배분 AI 서비스 백엔드</h1>
+  <p class="lead">이번 월급에서 필수 지출을 먼저 확보하고, 남은 돈을 대출 상환·저축·투자에 배분해 주는 금융 AI 서비스. 5인 팀의 아카데미 최종 프로젝트로, 저는 <b>백엔드를 전담</b>해 금융 데이터·계산 엔진·AI 연동·DB·CI를 맡았습니다.</p>
+  <div class="badges">
+    <span class="badge award">★ 아카데미 최종 프로젝트 최우수상</span>
+    <span class="badge">팀 5인 · 백엔드 1인 전담</span>
+    <span class="badge">Java 21 · Spring Boot 4.1 · PostgreSQL 17</span>
+  </div>
+  <div class="hlinks">
+    <a class="primary" href="https://wonpayday.site" target="_blank" rel="noopener">서비스 ↗</a>
+    <a href="https://payday-intro.vercel.app/demo/payday/intro" target="_blank" rel="noopener">공개 Mock 체험 ↗</a>
+    <a href="https://github.com/won-payday/backend" target="_blank" rel="noopener">Backend GitHub ↗</a>
+    <a href="https://github.com/won-payday" target="_blank" rel="noopener">프로젝트 조직 ↗</a>
+  </div>
+
+  <div class="metrics">
+    <div class="metric"><b>106</b><span>백엔드 커밋<br>(전체의 ~85%)</span></div>
+    <div class="metric"><b>119</b><span>머지된 PR<br>(총 160건 중)</span></div>
+    <div class="metric"><b>547</b><span>테스트<br>(@Test / 109파일)</span></div>
+    <div class="metric"><b>43</b><span>DB 테이블<br>(ERD v2.1)</span></div>
+    <div class="metric"><b>43</b><span>REST API<br>(OpenAPI 3.1)</span></div>
+    <div class="metric"><b>15</b><span>도메인<br>패키지</span></div>
+  </div>
+  <p class="metric-note">※ 수치는 2026-12 기준 backend 레포지토리의 실제 커밋·PR·테스트에서 확인한 값입니다. 로그인·금융정보·거래는 모두 <b>모의(mock)</b>이며 실제 금융거래는 수행하지 않습니다.</p>
+</div></header>
+
+<main>
+
+<section id="problem"><div class="wrap">
+  <div class="sec-eyebrow">01 · Problem</div>
+  <h2 class="sec-title">문제 — "이번 월급, 얼마를 어디에 나눠야 할까?"</h2>
+  <p>2030 직장인은 월급이 들어와도 생활비·카드값·대출·적금·투자 사이에서 얼마를 어떻게 배분할지 판단하기 어렵습니다. 페이데이는 이 결정을 돕되, <b>금융 서비스인 만큼 계산이 틀리거나 돈이 두 번 빠지면 안 됩니다.</b></p>
+  <p>그래서 백엔드의 핵심 과제는 세 가지였습니다. ① 흩어진 금융 데이터(계좌·카드·대출·적금·증권)를 정합성 있게 다루고, ② 금액 계산은 틀리지 않게 하며, ③ LLM을 쓰되 그 불확실성이 금융 결과를 오염시키지 않게 하는 것.</p>
+  <p class="metric-note">MVP 범위: 이번 급여 중 고객이 선택한 금액만 배분, 최근 3개 급여 주기 분석. 기존 잔액·만기금은 배분 재원에서 제외. 증권계좌 입금까지만 모의 실행(매수는 범위 밖).</p>
+</div></section>
+
+<section id="role"><div class="wrap">
+  <div class="sec-eyebrow">02 · My Role</div>
+  <h2 class="sec-title">내 역할 — 백엔드 전담</h2>
+  <p>비전공 팀원이 많은 5인 팀에서 백엔드 전 영역을 혼자 맡고, API·DB 산출물과 개발 협업 가이드를 관리했습니다.</p>
+  <ul class="role-list">
+    <li><b>금융 데이터 구축</b> — 금융상품 리서치, 모의 금융 데이터(계좌·거래·대출·적금·카드·증권) 설계</li>
+    <li><b>ERD · JPA 설계</b> — 43개 테이블 모델링, 무결성 제약, 데이터 사전</li>
+    <li><b>Java 금융 계산 엔진</b> — 잔여 재원·생활비·상환·배분 계산 및 독립 검산</li>
+    <li><b>AI 오케스트레이션</b> — 공통 분석 + 성향별 후보, 응답 검증·재시도, LLM 공급자 연동</li>
+    <li><b>업무 API · 인증</b> — 조회·설정·분석·승인·모의 실행 API, 소유권 검증</li>
+    <li><b>DB 검증 · CI 품질</b> — PostgreSQL 통합 검증, 변경 영향도 기반 CI</li>
+  </ul>
+  <p class="metric-note" style="margin-top:16px">프론트엔드에도 29커밋 기여. 인프라(배포·AWS)는 전공자 팀원이 담당했습니다.</p>
+</div></section>
+
+<section id="architecture"><div class="wrap">
+  <div class="sec-eyebrow">03 · Architecture</div>
+  <h2 class="sec-title">아키텍처 — 금융 계산과 AI 판단의 책임 분리</h2>
+  <p>가장 중요한 설계 원칙은 <b>"계산·검증은 코드, 설명·전략은 AI"</b>입니다. 금액·날짜·한도 같은 금융 사실은 Java가 계산·검증하고, AI는 그 <b>검증된 값</b>을 근거로 전략을 비교·설명하는 역할만 맡습니다. LLM이 금액을 직접 만들어내지 못하게 경계를 그은 것입니다.</p>
+  <figure><img src="payday-arch.svg" alt="페이데이 소프트웨어 아키텍처 — React, REST API, Java 금융 계산 엔진, AI 오케스트레이션, PostgreSQL" />
+    <figcaption>소프트웨어 아키텍처 · 책임 분리 (backend 레포 docs/architecture)</figcaption></figure>
+</div></section>
+
+<section id="decisions"><div class="wrap">
+  <div class="sec-eyebrow">04 · Technical Decisions</div>
+  <h2 class="sec-title">핵심 기술 의사결정</h2>
+  <div class="cards">
+    <div class="dcard">
+      <h4>AI 서버를 따로 두지 않고 Spring AI만</h4>
+      <p class="why">AI가 맡는 일은 설명·추천 문장·계산 API 호출(Tool Calling)뿐이라, Python(FastAPI) AI 서버를 추가하면 서버 간 인증·DTO 중복·배포·장애 지점만 늘어납니다. <code>@Tool</code>로 같은 서버 안에서 계산 서비스를 호출하면 트랜잭션도 그대로 적용돼, 5주 프로젝트엔 Spring AI만이 합리적이라 판단했습니다.</p>
+    </div>
+    <div class="dcard">
+      <h4>금액은 <code>long</code>(원), 비율은 <code>BigDecimal</code></h4>
+      <p class="why">금융 계산에서 <code>double</code>/<code>float</code>는 오차를 만듭니다. 원화 금액은 원 단위 정수(<code>long</code>), 금리·비중 등 정밀 중간값은 <code>BigDecimal</code>로 다루도록 코드 규칙으로 못박았습니다.</p>
+    </div>
+    <div class="dcard">
+      <h4>임시 분석 세션 ↔ 영구 실행 기록 분리</h4>
+      <p class="why">고객이 배분안을 여러 번 수정·재분석해도, 이미 확정·실행한 거래가 덮어써지면 안 됩니다. 중간 분석·후보·질문은 <code>analysis_session</code> 한 행에 임시 저장하고, 급여별 최종 적용안과 승인·실행 증빙만 영구 보관하도록 저장 경계를 나눴습니다.</p>
+    </div>
+    <div class="dcard">
+      <h4>JPA <code>ddl-auto</code> + 명시적 제약 검증</h4>
+      <p class="why">초기에 ERD가 자주 바뀌어 Flyway 대신 JPA로 스키마를 관리하되, Hibernate 자동 생성만으로는 놓치는 CHECK·복합 FK·부분 UNIQUE를 명시적으로 관리하고 실제 PostgreSQL 카탈로그와 대조해 검증했습니다.</p>
+    </div>
+  </div>
+  <figure><img src="payday-ai.svg" alt="AI 오케스트레이션 워크플로 — 공통 분석, 성향별 후보 생성, 금융 검산, 역할별 재시도" />
+    <figcaption>AI 오케스트레이션 워크플로 (backend 레포 docs/architecture)</figcaption></figure>
+</div></section>
+
+<section id="troubleshooting"><div class="wrap">
+  <div class="sec-eyebrow">05 · Troubleshooting</div>
+  <h2 class="sec-title">트러블슈팅 3선</h2>
+
+  <!-- TS 01 -->
+  <div class="ts">
+    <div class="ts-top"><span class="num">01</span><h4>AI 응답 경량화 & 금융 검증 실패 복구</h4></div>
+    <div class="tech">FACT_PACK_ACK · JSON 응답 계약 · 금융 검산 · 역할별 교정 · 체크포인트</div>
+    <div class="step"><div class="lb">증상</div><p>공통 분석 단계에서 서버가 넘긴 금융정보를 AI가 전부 되돌려 출력하도록 설계돼, 응답이 비대해지고 최대 생활비 조건의 실제 모델 호출에서 검증이 두 번 연속 실패했습니다.</p></div>
+    <div class="step"><div class="lb">원인</div><p>서버가 이미 가진 데이터를 모델이 중복 출력하는 비효율적 응답 계약 + JSON은 맞지만 금융적으로 허용 불가한 응답(실행 불가한 상환일 질문 등).</p></div>
+    <div class="step"><div class="lb">해결</div><p>전체 금융정보를 되돌려받는 대신 AI는 요청을 확인했다는 짧은 <code style="font-family:var(--mono)">FACT_PACK_ACK</code>만 반환하도록 계약을 수정하고, 서버가 요청 ID로 원본 데이터를 검증·연결. 검산에 실패한 후보·질문은 <b>해당 역할만 제한적으로 재호출</b>하고 정상 완료된 후보는 보존했습니다.</p></div>
+    <div class="result">
+      <div><b>15,518→49</b><span>공통 분석 출력 토큰</span></div>
+      <div><b>30.7→2.8초</b><span>첫 응답 시간</span></div>
+      <div><b>역할별</b><span>제한적 재시도</span></div>
+    </div>
+    <div class="caveat"><b>정직성 주의:</b> 위 수치는 실제 모델 테스트 <b>1건</b> 기준입니다. 입력 토큰은 여전히 약 6만 개였으므로 "전체 토큰 99% 절감"이 아니라 <b>공통 분석 출력 토큰에 한정</b>된 개선입니다.</div>
+    <div class="ev">근거 PR: <a href="https://github.com/won-payday/backend/pull/126" target="_blank" rel="noopener">#126</a> · <a href="https://github.com/won-payday/backend/pull/180" target="_blank" rel="noopener">#180</a></div>
+  </div>
+
+  <!-- TS 02 -->
+  <div class="ts">
+    <div class="ts-top"><span class="num">02</span><h4>JPA와 PostgreSQL 제약조건 불일치 해결</h4></div>
+    <div class="tech">JPA · Hibernate · PostgreSQL · 복합 외래 키 · 부분 UNIQUE 인덱스</div>
+    <div class="step"><div class="lb">증상</div><p>ERD·Entity를 설계해도 Hibernate가 만든 실제 DB에 모든 제약이 반영되진 않았고, 초기엔 백업·복원 명령은 성공해도 복원 전후 비교 검증이 실패하는 사례가 있었습니다.</p></div>
+    <div class="step"><div class="lb">원인</div><p>Hibernate 자동 스키마 관리만으로는 CHECK 변경·복합 FK·조건부 인덱스를 충분히 관리하기 어려웠습니다.</p></div>
+    <div class="step"><div class="lb">해결</div><p>JPA를 유지하되 필요한 제약을 명시적으로 관리하고, 실제 PostgreSQL 제약 정의를 확인. 잘못된 고객 참조·중복 데이터 적재까지 테스트하고, 데이터 적재·백업·복원을 CI에서 자동 검증하도록 구성했습니다.</p></div>
+    <div class="result">
+      <div><b>223</b><span>CHECK 검증</span></div>
+      <div><b>12</b><span>복합 FK</span></div>
+      <div><b>4</b><span>부분 UNIQUE</span></div>
+      <div><b>515행</b><span>초기 적재</span></div>
+      <div><b>18건</b><span>부정 데이터 거절</span></div>
+      <div><b>5종</b><span>검증 CI</span></div>
+    </div>
+    <div class="caveat">수치는 2026-12-02 초기 ERD v2.1 검증 기준입니다.</div>
+    <div class="ev">근거: <a href="https://github.com/won-payday/backend/issues/13" target="_blank" rel="noopener">이슈 #13</a> · <a href="https://github.com/won-payday/backend/pull/69" target="_blank" rel="noopener">PR #69</a></div>
+  </div>
+
+  <!-- TS 03 -->
+  <div class="ts">
+    <div class="ts-top"><span class="num">03</span><h4>모의 금융 실행 후 정합성 & 중복 거래 방지</h4></div>
+    <div class="tech">트랜잭션 · 멱등성 · 동시성 제어 · 실행 상태 관리</div>
+    <div class="step"><div class="lb">증상</div><p>모의 거래를 실행하면 잔액·거래내역은 바뀌지만, 기존 금융 조회 증빙은 실행 이전 기준이라 실행이 성공해도 후속 대시보드·캘린더 조회가 차단될 위험이 있었습니다. 또 네트워크 오류·중복 요청으로 같은 거래가 두 번 실행될 수 있었습니다.</p></div>
+    <div class="step"><div class="lb">해결</div><p>동일 요청은 기존 실행 ID와 결과를 반환하고(멱등), 성공 여부가 불명확하면 <code>UNKNOWN</code> 상태로 두어 임의 재실행하지 않도록 구현. 금융 실행과 고객별 원천 갱신을 원자적으로 처리했습니다.</p></div>
+    <div class="step"><div class="lb">재발 방지</div><p>멱등 키 · 일회용 확인값 · 상태 기반 복구. 격리된 PostgreSQL로 동시 요청·중복 요청·실패 롤백·실행 후 재조회를 검증했습니다.</p></div>
+    <div class="caveat">중복 출금은 실제 운영 장애가 아니라 <b>개발 과정에서 예방</b>한 위험이며, 실제 금융거래가 아닌 <b>단일 PostgreSQL 내 모의 거래</b>입니다. 2026-12-08 모의 증권계좌 입금 1건의 실행 성공 및 멱등 재조회를 확인했습니다.</div>
+    <div class="ev">근거 PR: <a href="https://github.com/won-payday/backend/pull/118" target="_blank" rel="noopener">#118</a> · <a href="https://github.com/won-payday/backend/issues/92" target="_blank" rel="noopener">이슈 #92</a></div>
+  </div>
+</div></section>
+
+<section id="verification"><div class="wrap">
+  <div class="sec-eyebrow">06 · Verification</div>
+  <h2 class="sec-title">검증 — 틀리지 않는다는 걸 어떻게 보장했나</h2>
+  <p>금융 서비스라 "돌아간다"로는 부족했습니다. 금액 계산은 구현 결과를 정답으로 쓰지 않고 <b>독립 검산 기대값</b>으로 검증하고, DB는 정상 데이터뿐 아니라 <b>부정 데이터가 거절되는지</b>까지 테스트했습니다. 전체 <b>547개 테스트</b>가 이를 받칩니다.</p>
+  <figure class="erd"><img src="payday-erd.svg" alt="페이데이 ERD v2.1 — 43개 테이블 PK/FK 관계도" />
+    <figcaption>ERD v2.1 · 43개 테이블 PK/FK 관계도 (backend 레포 docs/erd)</figcaption></figure>
+  <div class="split">
+    <div class="row"><div class="k">금액 검증</div><div class="v">구현 결과가 아닌 정책 버전별 독립 기대값(fixture)과 대조</div></div>
+    <div class="row"><div class="k">DB 무결성</div><div class="v">정상 적재 + 부정 데이터 거절 + 백업·복원 왕복을 CI에서 자동 검증</div></div>
+    <div class="row"><div class="k">AI 신뢰성</div><div class="v">JSON 형식·타입 검증 + 금융 검산 + 역할별 재시도 상한·체크포인트</div></div>
+    <div class="row"><div class="k">CI 최적화</div><div class="v">변경 영향도에 따라 필요한 검증만 실행, 최종 후보에서 전체 검증</div></div>
+  </div>
+  <div class="caveat">CI 최적화의 시간 단축률과 상시 체험 가입(5종 페르소나·358일·1,790 시나리오)의 DEV 상시 활성화는 <b>별도 검증 전</b>이라, 개선율을 수치로 단정하지 않습니다.</div>
+</div></section>
+
+<div class="wrap"><div class="honesty">
+  <h3>이 케이스에서 지킨 "사실만 쓴다" 원칙</h3>
+  <ul>
+    <li><b>본인 작업과 팀을 구분</b> — 백엔드 전담(커밋·PR로 확인), 인프라는 전공자 팀원, 프론트는 일부 기여.</li>
+    <li><b>구현·설계·예정을 구분</b> — 명세·ERD 설계와 실제 구현을 나누고, 상시 가입 활성화 등은 "별도 검증 필요"로 표시.</li>
+    <li><b>수치의 범위를 명시</b> — 토큰 절감은 공통 분석 출력 한정·실측 1건, DB 수치는 특정 버전 기준.</li>
+    <li><b>모의(mock)임을 명확히</b> — 단일 PostgreSQL 내 모의 거래이며 실제 금융거래·실제 출금은 없음.</li>
+  </ul>
+</div></div>
+
+</main>
+
+<footer><div class="wrap">
+  <p>이채원 · 우리WON 페이데이 백엔드 전담 · 2026 아카데미 최종 프로젝트(최우수상)</p>
+  <p><a href="index.html">← 포트폴리오로 돌아가기</a> &nbsp;·&nbsp; <a href="https://github.com/won-payday/backend" target="_blank" rel="noopener">Backend GitHub ↗</a> &nbsp;·&nbsp; <a href="https://wonpayday.site" target="_blank" rel="noopener">서비스 ↗</a></p>
+</div></footer>
+
+</body>
+</html>
