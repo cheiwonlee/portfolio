@@ -222,36 +222,83 @@ export function diagrams(page) {
     finish("오류 재현과 재검증", 39);
   }
   if (page === 7) {
-    row(
-      2,
-      ["지도 이동", "getVisibleGus", "visibleGus"],
-      ["경계 좌표", "중심점 필터"],
-      123,
-      277,
+    // Simplified from fnf/where.png. Markers indicate layout only.
+    s +=
+      '<rect width="310" x="1" y="11" height="130" rx="6"/><rect class="frame" x="105" y="12" width="205" height="128" rx="5"/>';
+    text(54, 33, "어디살지?");
+    text(54, 63, "지역 목록");
+    text(54, 90, "실거래가");
+    text(54, 117, "지도와 공유");
+    s +=
+      '<path style="stroke:#b5c6d9;stroke-width:7" d="M106 82 Q152 97 190 70 T310 55"/><path style="stroke:#c3cedc" d="M138 12L177 140M244 12L208 140M106 30L310 99M110 113L269 12"/>';
+    for (const [x, y] of [
+      [146, 34],
+      [179, 59],
+      [226, 29],
+      [198, 98],
+      [275, 85],
+      [249, 106],
+    ]) {
+      s +=
+        "<" +
+        'circle cx="' +
+        x +
+        '" cy="' +
+        y +
+        '" r="7" fill="#17365d" stroke="white" stroke-width="2"/>';
+    }
+    box(338, 2, 133, "지도 이동");
+    box(536, 2, 143, "getVisibleGus");
+    box(536, 60, 143, "visibleGus");
+    box(338, 60, 180, "useMultiGuTransactions");
+    box(338, 118, 136, "지도·목록", "key");
+    box(537, 118, 142, "지역별 캐시");
+    arrow("471 19 H534", "경계 좌표", 503, 13);
+    arrow("607 36 V58", "중심점 필터", 644, 52);
+    arrow("536 77 H520");
+    arrow("405 94 V116", "결과 공유", 372, 110);
+    arrow("473 94 V112 H523 V130 H535", "저장", 497, 108);
+    arrow("537 144 H476", "재사용", 505, 139);
+    finish(
+      "WhereLive 지역 목록과 지도",
+      155,
+      "WhereLive 화면 구조 재구성 · 지도와 표식은 설명용입니다.",
     );
-    box(264, 72, 188, "useMultiGuTransactions");
-    box(1, 72, 123, "지도·목록", "key");
-    box(555, 72, 123, "지역별 캐시");
-    arrow("616 36 V53 H354 V70", "지역 코드", 486, 48);
-    arrow("264 89 H126", "결과 공유", 194, 82);
-    arrow("452 80 H553", "저장", 503, 75);
-    arrow("555 98 H454", "재사용", 503, 111);
-    finish("지역 선별 및 캐시", 115);
-    box(1, 2, 77, "팀 서버");
-    box(241, 2, 94, "SSE 구독");
-    box(411, 2, 78, "좌석 상태");
-    box(597, 2, 81, "화면 표시", "key");
-    arrow("78 19 H239", "seat-status-changed", 160, 13);
-    arrow("335 19 H409", "상태 반영", 373, 13);
-    arrow("489 19 H595", "좌석·잔여 수 갱신", 543, 13);
-    box(411, 45, 267, "판매 현황 / 좌석 모니터링");
-    finish("좌석 갱신과 별도 관리자 화면", 81);
-    box(1, 1, 145, "Google OAuth");
-    box(289, 1, 102, "인증", "key");
-    box(533, 1, 146, "이메일 OTP");
-    arrow("289 18 H148", "로그인", 217, 12);
-    arrow("391 18 H531", "가입 확인", 462, 12);
-    finish("인증 목적", 37);
+    // A schematic of the public TicketRush seat monitor, with no booking data.
+    s += '<rect x="1" y="1" width="268" height="102" rx="6"/>';
+    box(12, 8, 155, "STAGE", "key", 19);
+    for (let r = 0; r < 4; r++)
+      for (let j = 0; j < 12; j++) {
+        const active = [
+          [1, 3],
+          [2, 5],
+          [2, 9],
+        ].some(([a, b]) => r === a && j === b);
+        s +=
+          '<rect x="' +
+          (14 + 13 * j) +
+          '" y="' +
+          (35 + r * 16) +
+          '" width="9" height="11" rx="2" class="' +
+          (active ? "key" : "") +
+          '"/>';
+      }
+    text(218, 25, "좌석 상태");
+    text(218, 47, "예매 가능");
+    text(218, 68, "판매 완료");
+    text(218, 89, "임시 예매");
+    box(291, 3, 83, "팀 서버");
+    box(561, 3, 117, "SSE 구독");
+    arrow("374 20 H559", "seat-status-changed", 466, 14);
+    box(561, 67, 117, "좌석 상태");
+    box(291, 67, 120, "화면 표시", "key");
+    arrow("619 37 V65", "상태 반영", 650, 55);
+    arrow("561 84 H413", "좌석·잔여 수 갱신", 487, 78);
+    finish(
+      "TicketRush 관리자 좌석 모니터링과 예매 화면 이벤트",
+      105,
+      "TicketRush 관리자 화면 재구성 · 좌석은 예시이며 오른쪽은 예매 화면 갱신 흐름입니다.",
+    );
   }
   if (page === 8) {
     row(

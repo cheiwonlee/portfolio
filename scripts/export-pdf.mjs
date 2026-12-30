@@ -1,3 +1,4 @@
+import { execFileSync } from "node:child_process";
 import { chromium } from "playwright";
 import { mkdirSync, writeFileSync } from "node:fs";
 import { resolve } from "node:path";
@@ -44,7 +45,7 @@ try {
   console.log(layout);
   writeFileSync("out/layout.json", JSON.stringify(layout));
   await page.pdf({
-    path: "out/FnF-LeeChaewon.pdf",
+    path: "out/FnF-LeeChaewon-v2.pdf",
     preferCSSPageSize: true,
     printBackground: true,
     tagged: true,
@@ -52,3 +53,4 @@ try {
 } finally {
   await browser.close();
 }
+execFileSync("python3", ["scripts/metadata.py", "out/FnF-LeeChaewon-v2.pdf"]);

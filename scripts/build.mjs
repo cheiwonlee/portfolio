@@ -54,22 +54,43 @@ function block(s, n, i) {
       "<h2>" + inline(s.replace(/^#### /, "").replaceAll("**", "")) + "</h2>"
     );
   let value = inline(s);
-  if (n === 1 && i === 6) value = value.replace(/0[678]/g, jump);
+  if (n === 1 && i === 7) value = value.replace(/0[678]/g, jump);
   const cls =
     n === 1 && i === 2
       ? "hero"
-      : n === 3 && i === 10
+      : n === 3 && i === 12
         ? "note"
-        : s.startsWith("**결과") || (n === 8 && i === 8)
+        : s.startsWith("**결과") || (n === 8 && i >= 8) || (n === 1 && i === 4)
           ? "result"
           : i === 2 && [2, 4, 5, 7].includes(n)
             ? "stack"
             : i === 1 && [1, 2, 4, 5, 8].includes(n)
               ? "meta"
               : "";
+  if (cls === "hero") value = value.replace(", ", ",<br>");
   return `<p class="${cls}">${value}</p>`;
 }
-const after = [[], [], [4], [4], [5], [4], [4, 9], [4, 8, 11], [8]];
+const after = [[], [], [4], [4], [5], [4], [4, 9], [4, 8], [9]];
+// Place links next to the evidence rather than repeating them in the footer.
+const sources = {
+  2: { 5: "a", 7: "b", 8: "c" },
+  3: { 5: "abc", 8: "e", 10: "d" },
+  4: { 5: "b", 9: "c", 11: "a" },
+  5: { 4: "a", 6: "bd", 7: "c" },
+  6: { 6: "abc" },
+  7: { 5: "ab", 9: "cd", 11: "ef" },
+};
+function evidence(n, i) {
+  const keys = sources[n]?.[i];
+  if (!keys) return "";
+  return (
+    "<nav>" +
+    [...keys]
+      .map((key) => link(links.find((l) => l[1] === "P" + n + key)))
+      .join("") +
+    "</nav>"
+  );
+}
 const pages = source
   .split(/^## 0(?=\d \/ 08)/m)
   .slice(1)
@@ -82,7 +103,12 @@ const pages = source
       .split("### 제작 명세")[0]
       .trim()
       .split("\n\n")
-      .map((s, i) => block(s, n, i) + (after[n].includes(i) ? svg.shift() : ""))
+      .map(
+        (s, i) =>
+          block(s, n, i) +
+          (after[n].includes(i) ? svg.shift() : "") +
+          evidence(n, i),
+      )
       .join("\n");
     if (n === 1)
       body =
@@ -90,9 +116,9 @@ const pages = source
         body
           .replace("</p>", "</p></div>")
           .replace('<p class="hero">', '<div class="lead"><p class="hero">')
-          .replace("<table", "</div><table");
+          .replace('<p class="result">', '</div><p class="result">');
     const refs = links
-      .filter((l) => l[1].startsWith("P" + n) || (n === 1 && l[1] === "C3"))
+      .filter((l) => n === 1 && l[1] === "C3")
       .map(link)
       .join("");
     return `<article id="p${n}"><header><b>${title}</b><span>F&amp;F 디지털본부</span></header>
@@ -109,6 +135,6 @@ fs.writeFileSync(
   "fnf/index.html",
   `<!doctype html>
 <html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>이채원 | F&amp;F 디지털본부 백엔드 포트폴리오</title><link rel="stylesheet" href="page.css"></head>
+<title>이채원 | F&amp;F 디지털본부 백엔드 포트폴리오 v2</title><meta name="author" content="이채원"><link rel="stylesheet" href="page.css"></head>
 <body><button onclick="window.print()">${icon(Printer)} PDF 인쇄</button><main>${pages.join("\n")}</main></body></html>`,
 );

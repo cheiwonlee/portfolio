@@ -13,17 +13,17 @@ python3 -m pip install PyMuPDF
 npm run pdf
 ```
 
-이미 설치한 Chromium은 CHROME_PATH 환경변수로 지정할 수 있습니다. out 폴더에 PDF, 쪽별 PNG, 인쇄 영역 측정값, QA 보고서를 생성합니다. 원고와 다른 문구, 링크 누락, 글꼴 포함 실패, 잘림 위험이 있으면 종료 코드 1을 반환합니다. 웹 주소 응답 여부와 PNG 육안 검수는 별도로 확인합니다.
+이미 설치한 Chromium은 CHROME_PATH 환경변수로 지정할 수 있습니다. out 폴더에 FnF-LeeChaewon-v2.pdf, 쪽별 PNG, 인쇄 영역 측정값, FnF-QA-v2.md를 생성합니다. scripts/metadata.py가 출력 직후 제목·작성자·주제·키워드를 기록합니다. 원고와 다른 문구, 링크 누락, 글꼴 포함 실패, 잘림 위험이 있으면 종료 코드 1을 반환합니다. 웹 주소 응답 여부와 PNG 육안 검수는 별도로 확인합니다.
 
 ## 편집
 
-- docs/fnf-portfolio-copy.md에서 인쇄 원고와 링크 대장을 읽습니다. 순서가 바뀌면 scripts/build.mjs의 도식 위치와 제목 스타일도 함께 검토합니다.
+- docs/fnf-portfolio-copy.md에서 인쇄 원고와 링크 대장을 읽습니다. 순서가 바뀌면 scripts/build.mjs의 도식 위치와 근거 링크 위치, 제목 스타일도 함께 검토합니다.
 - scripts/diagrams.mjs와 fnf/page.css에서 SVG와 인쇄 레이아웃을 관리합니다. npm run build로 정적 HTML을 재생성합니다.
 - fnf/fonts에는 Pretendard 가변 글꼴의 문서용 부분집합과 JetBrains Mono Latin 500이 있습니다. 한글을 추가할 때는 새 문자도 포함하도록 부분집합을 갱신합니다.
 
 ```sh
 python3 -m pip install fonttools brotli
-cat docs/fnf-portfolio-copy.md scripts/diagrams.mjs > /tmp/fnf-glyphs.txt
+cat docs/fnf-portfolio-copy.md scripts/diagrams.mjs scripts/build.mjs > /tmp/fnf-glyphs.txt
 pyftsubset node_modules/pretendard/dist/web/variable/woff2/PretendardVariable.woff2 --text-file=/tmp/fnf-glyphs.txt --flavor=woff2 --output-file=fnf/fonts/body.woff2
 npm run pdf
 node "$TASTE_SKILL/scripts/look.mjs" fnf/index.html --kind portfolio --full
