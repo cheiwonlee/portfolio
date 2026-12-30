@@ -120,7 +120,7 @@ const pages = source
     const contact = (item) => {
       const [, key, label, url] = item;
       if (![1,8].includes(n) || key === "C1") return link(item);
-      return `<a href="${url}">${label} · ${url.replace("https://", "").replace(/\/$/, "")}</a>`;
+      return `<a href="${url}">${label} · <code>${url.replace("https://", "").replace(/\/$/, "")}</code></a>`;
     };
     const refs = links
       .filter((l) => n === 1 && ["C3","C4"].includes(l[1]))

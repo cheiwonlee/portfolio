@@ -54,6 +54,10 @@ for i,(p,chunk,m) in enumerate(zip(doc,body.split("### 인쇄 원고")[1:],layou
         check(clean(label)+"기" not in text, f"{i} 링크 뒤 오인식 {label}")
     links = p.get_links()
     urls = {l["uri"] for l in links if "uri" in l}
+    if i in (1,8):
+        check("https://lxvxxu.tistory.com/" in urls and "lxvxxu.tistory.com" in text, f"{i} 블로그 소문자 l")
+    if i==7:
+        check("verifyOtp" in text and "verify0tp" not in text, "7 verifyOtp 대문자 O")
     targets = [l.get("page") for l in links if "uri" not in l]
     expected = {v for k,v in destinations.items() if k.startswith(f"P{i}") or k in ("C1","C2") or
                 (k in ("C3","C4") and i==1) or (i==8 and k.startswith("C"))}
@@ -65,7 +69,7 @@ report += ["","¹ 인쇄 DOM에서 마지막 본문 하단부터 용지 끝까�
            "", "## 식별자와 API 경로", "", " · ".join("`"+t+"`" for t in identifiers+routes),
            "", "## 검사 결과", "", *errors]
 if not errors:
-    report.append("통과 · A4 세로 8쪽, Pretendard 및 JetBrains Mono 포함, 한글 원고 및 식별자 일치, 링크 주석과 내부 목적지 일치, 1·8쪽 주소 노출 및 링크 뒤 기 오인식 없음. 표 너비 초과, 블록 겹침, 3줄 이상 불릿, 하단 30% 이상 공백이 없습니다.")
+    report.append("통과 · A4 세로 8쪽, Pretendard 및 JetBrains Mono 포함, 한글 원고 및 식별자 일치, 링크 주석과 내부 목적지 일치, 1·8쪽 주소 노출 및 블로그 소문자 l·verifyOtp 대문자 O 확인, 링크 뒤 기 오인식 없음. 표 너비 초과, 블록 겹침, 3줄 이상 불릿, 하단 30% 이상 공백이 없습니다.")
 (out/"FnF-QA-v2.md").write_text("\n".join(report)+"\n")
 print("\n".join(report))
 if errors: raise SystemExit(1)
