@@ -135,8 +135,8 @@ export function diagrams(page) {
     arrow("567 118 H493", "승인 후", 529, 111);
     finish(
       "후보 조건 검증과 교정 한도",
-      137,
-      "<code>PREPARE</code>의 <code>PLAN</code>·<code>QUESTION</code> 의미 검증 거절 시 최초 요청 후 최대 2회 교정",
+      143,
+      "준비 단계(<code>PREPARE</code>)에서 배분안(<code>PLAN</code>)·질문(<code>QUESTION</code>)의 의미 검증 실패 시 최초 요청 후 최대 2회 교정",
     );
   }
   if (page === 4) {
@@ -190,7 +190,7 @@ export function diagrams(page) {
     arrow("433 166 V201", "검색 ID 대조", 489, 193);
     finish(
       "자료 준비와 서비스 검색, 독립 점검",
-      239,
+      245,
       "점검 스크립트는 단일 기간 결과가 없으면 기업 조건으로 재검색. 여러 분기는 분기당 한 건 조회",
     );
   }
@@ -225,7 +225,8 @@ export function diagrams(page) {
     // Simplified from fnf/where.png. Markers indicate layout only.
     s +=
       '<rect width="310" x="1" y="11" height="130" rx="6"/><rect class="frame" x="105" y="12" width="205" height="128" rx="5"/>';
-    text(54, 33, "어디살지?");
+    text(54, 28, "어디살지");
+    text(54, 43, "(WhereLive)", "edge");
     text(54, 63, "지역 목록");
     text(54, 90, "실거래가");
     text(54, 117, "지도와 공유");

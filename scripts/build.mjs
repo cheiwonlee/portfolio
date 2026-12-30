@@ -117,16 +117,21 @@ const pages = source
           .replace("</p>", "</p></div>")
           .replace('<p class="hero">', '<div class="lead"><p class="hero">')
           .replace('<p class="result">', '</div><p class="result">');
+    const contact = (item) => {
+      const [, key, label, url] = item;
+      if (![1,8].includes(n) || key === "C1") return link(item);
+      return `<a href="${url}">${label} · ${url.replace("https://", "").replace(/\/$/, "")}</a>`;
+    };
     const refs = links
-      .filter((l) => n === 1 && l[1] === "C3")
-      .map(link)
+      .filter((l) => n === 1 && ["C3","C4"].includes(l[1]))
+      .map(contact)
       .join("");
     return `<article id="p${n}"><header><b>${title}</b><span>F&amp;F 디지털본부</span></header>
  <section>${body}</section>
 ${refs ? "<nav>" + refs + "</nav>" : ""}
  <footer>이채원 ${links
    .slice(0, n === 8 ? 4 : 2)
-   .map(link)
+   .map(contact)
    .join("")}<a href="#p1">0${n} / 08</a></footer></article>`;
   });
 if (pages.length !== 8 || links.length !== 28)

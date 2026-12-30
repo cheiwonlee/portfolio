@@ -608,3 +608,11 @@ article:not(#p1):not(#p8) section {
     text-align: right;
   }
 }
+
+#p3 figcaption, #p5 figcaption { padding: 2px 6px 5px; line-height: 1.5; }
+#p8 footer { flex-wrap: wrap; gap: 4px 16px; }
+@media print {
+  a svg { display: none; }
+  a[href^="http"] { text-decoration: underline; text-underline-offset: 2px; }
+}
+#p5 section { gap: 5px; }
